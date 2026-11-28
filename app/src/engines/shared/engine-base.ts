@@ -14,6 +14,8 @@ export interface EngineInit {
   playerName: string;
   /** Lives this run starts with (story pool or 3; see startLivesFor). */
   startLives: number;
+  /** Playing with on-screen touch controls: hints name buttons instead of keys. */
+  touch?: boolean;
 }
 
 /** Shared plumbing for the three engines: world, banners, default ranged release, HUD helpers. */

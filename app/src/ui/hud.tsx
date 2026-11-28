@@ -25,13 +25,17 @@ export function HudLayer({ className, children, ...rest }: HudLayerProps) {
 
 export type HudPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'center';
 
+const L = 'left-[max(1rem,env(safe-area-inset-left))] short:left-[max(0.5rem,env(safe-area-inset-left))]';
+const R = 'right-[max(1rem,env(safe-area-inset-right))] short:right-[max(0.5rem,env(safe-area-inset-right))]';
+const T = 'top-[max(0.75rem,env(safe-area-inset-top))] short:top-[max(0.25rem,env(safe-area-inset-top))]';
+const B = 'bottom-[max(1rem,env(safe-area-inset-bottom))]';
 const posClass: Record<HudPosition, string> = {
-  'top-left': 'left-4 top-3 items-start text-left',
-  'top-center': 'left-1/2 top-3 -translate-x-1/2 items-center text-center',
-  'top-right': 'right-4 top-3 items-end text-right',
-  'bottom-left': 'bottom-4 left-4 items-start text-left',
-  'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2 items-center text-center',
-  'bottom-right': 'bottom-4 right-4 items-end text-right',
+  'top-left': `${L} ${T} items-start text-left`,
+  'top-center': `left-1/2 ${T} -translate-x-1/2 items-center text-center`,
+  'top-right': `${R} ${T} items-end text-right`,
+  'bottom-left': `${B} ${L} items-start text-left`,
+  'bottom-center': `${B} left-1/2 -translate-x-1/2 items-center text-center`,
+  'bottom-right': `${B} ${R} items-end text-right`,
   center: 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center text-center',
 };
 
@@ -48,10 +52,10 @@ export function HudCorner({ position, interactive, scrim, className, ...rest }: 
   return (
     <div
       className={cn(
-        'absolute flex max-w-[34vw] flex-col gap-1.5',
+        'absolute flex max-w-[34vw] flex-col gap-1.5 short:gap-1',
         posClass[position],
         interactive && 'pointer-events-auto',
-        scrim && 'rounded-[6px] bg-[radial-gradient(closest-side,rgb(5_4_3/0.55),transparent)] px-4 py-2',
+        scrim && 'rounded-[6px] bg-[radial-gradient(closest-side,rgb(5_4_3/0.55),transparent)] px-4 py-2 short:px-2 short:py-1',
         className,
       )}
       {...rest}
@@ -83,7 +87,7 @@ export function HudStat({ label, value, icon, large, className }: HudStatProps) 
 
 /** Player / unit name in HUD styling. */
 export function HudName({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn('wk-hud-text text-lg', className)}>{children}</span>;
+  return <span className={cn('wk-hud-text text-lg short:text-base', className)}>{children}</span>;
 }
 
 /** Small caps label in HUD styling (e.g. "Mission III · Stage 2/3"). */
@@ -95,8 +99,8 @@ export function HudLabel({ children, className }: { children: ReactNode; classNa
 export function HudBanner({ children, sub, className }: { children: ReactNode; sub?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex animate-slam-in flex-col items-center gap-2', className)} role="status" aria-live="assertive">
-      <span className="wk-gilded text-5xl font-black md:text-6xl">{children}</span>
-      {sub && <span className="wk-hud-label text-sm">{sub}</span>}
+      <span className="wk-gilded text-5xl font-black md:text-6xl short:!text-4xl">{children}</span>
+      {sub && <span className="wk-hud-label text-sm short:text-xs">{sub}</span>}
     </div>
   );
 }

@@ -98,7 +98,7 @@ export class OpenFieldEngine extends EngineBase {
     });
     this.selected = 0;
     this.status = 'playing';
-    this.banner('To battle!', 'Tab: select · Q: move · R: hold · F: retreat · Middle mouse: charge');
+    this.banner('To battle!', this.init.touch ? 'Tap a company, then give it an order' : 'Tab: select · Q: move · R: hold · F: retreat · Middle mouse: charge');
   }
 
   private unitArch(look: 'infantry' | 'spearman' | 'archer' | 'cavalry', team: 0 | 1): FighterArchetype {

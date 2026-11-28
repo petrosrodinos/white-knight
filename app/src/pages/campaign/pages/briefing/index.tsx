@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ScreenShell } from '@/components/layout/screen-shell';
 import { ArtImage, Button, DialogueBox, LoadingScreen, IconClock, IconLock, IconPlay, IconStar, Panel, RankBadge, StatTile } from '@/ui';
-import { MISSIONS_BY_ID } from '@/missions/catalog';
+import { MISSIONS_BY_ID, linesForDevice } from '@/missions/catalog';
+import { useDeviceSupport } from '@/hooks/use-device-support';
 import { MISSION_IDS, type MissionId } from '@/content/ids';
 import { useProgress } from '@/features/progress/hooks/use-progress';
 import { missionEntry, missionStatus } from '@/features/progress/utils/progress.utils';
@@ -17,6 +18,7 @@ export default function BriefingPage() {
   const navigate = useNavigate();
   const beginRef = useRef<HTMLButtonElement>(null);
   const { data: progress, isPending } = useProgress();
+  const { isTouch } = useDeviceSupport();
 
   if (!missionId || !(MISSION_IDS as readonly string[]).includes(missionId)) return <NotFoundPage />;
   const id = missionId as MissionId;
@@ -45,7 +47,7 @@ export default function BriefingPage() {
             <Panel metal="bronze" padding="none" className="overflow-hidden">
               <ArtImage src={mission.illustration} alt={`Illustration: ${mission.synopsis}`} fallback={mission.engine === 'open-field' ? 'forest' : 'dusk'} className="aspect-[3/2] w-full" />
             </Panel>
-            <DialogueBox key={id} lines={mission.briefing} onDone={() => beginRef.current?.focus()} doneLabel="To arms" />
+            <DialogueBox key={id} lines={linesForDevice(mission.briefing, isTouch)} onDone={() => beginRef.current?.focus()} doneLabel="To arms" />
           </div>
 
           <div className="flex flex-col gap-5">

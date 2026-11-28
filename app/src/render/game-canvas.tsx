@@ -5,6 +5,8 @@ import { audio } from '@/core/audio/audio-manager';
 import type { GameEngine } from '@/core/engine/engine-types';
 import { publishFps, publishHud } from '@/core/hud/hud-store';
 import { input } from '@/core/input/input-manager';
+import { useTapOrderStore } from '@/core/input/tap-order-store';
+import { isTouchDevice } from '@/hooks/use-device-support';
 import { clamp, damp } from '@/core/math/rng';
 import { getSettings } from '@/core/settings/settings-store';
 import { OpenFieldEngine } from '@/engines/open-field/open-field-engine';
@@ -19,6 +21,8 @@ export const FIXED_DT = 1 / 60;
 const MAX_STEPS_PER_FRAME = 5;
 /** Ground line sits this fraction of the view above the bottom edge (spec §5 layout). */
 const GROUND_FRACTION = 0.16;
+/** Touch screens lift the ground line so fighters stand above the thumb controls, not behind them. */
+const GROUND_FRACTION_TOUCH = 0.27;
 const DEAD_ZONE = 1.4;
 
 interface DriverProps {
@@ -32,6 +36,7 @@ interface DriverProps {
 function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
   const { camera, size, scene: threeScene } = useThree();
   if (import.meta.env.DEV) Object.assign(window as object, { __wkScene: threeScene });
+  const touch = useMemo(() => isTouchDevice(), []);
   const particles = useMemo(() => new ParticleSystem(), []);
   const director = useMemo(() => new PresentationDirector(particles), [particles]);
   const state = useRef({ acc: 0, camX: 0, camY: 0, shake: 0, shakeT: 0, shakeDur: 0, finished: false, music: '', ambience: '' as string | null, init: false });
@@ -48,7 +53,8 @@ function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
   }, [director]);
 
   useEffect(() => {
-    particles.density = getSettings().reducedMotion ? 0.45 : 1;
+    // Phones get fewer particles: fill-rate is the first thing to run out on mobile GPUs.
+    particles.density = getSettings().reducedMotion ? 0.45 : isTouchDevice() ? 0.6 : 1;
   }, [particles]);
 
   useFrame((_, rawDelta) => {
@@ -56,6 +62,11 @@ function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
     const delta = Math.min(rawDelta, 0.1);
     if (input.consumePause()) onPause();
     const w = engine.world;
+
+    // Open field: world x under the cursor / last tap, set before stepping so a tapped move order
+    // goes exactly where the finger landed this frame.
+    const zoomNow = (camera as THREE.OrthographicCamera).zoom;
+    if (engine instanceof OpenFieldEngine && zoomNow > 0) engine.cursorX = s.camX + input.mouseNdc.x * (size.width / zoomNow / 2);
 
     if (!paused) {
       // Hit-stop freezes the simulation briefly on impact (spec §5 Combat Feel).
@@ -87,7 +98,9 @@ function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
     const zoom = size.height / viewH;
     cam.zoom = damp(cam.zoom || zoom, zoom, 4, delta);
     const viewW = size.width / cam.zoom;
-    const targetY = hint.y + (0.5 - GROUND_FRACTION) * viewH;
+    // Flight keeps the standard framing: the sky band needs the full height.
+    const groundFraction = touch && !engine.scene().flight ? GROUND_FRACTION_TOUCH : GROUND_FRACTION;
+    const targetY = hint.y + (0.5 - groundFraction) * viewH;
     let tx = s.camX;
     if (!s.init) {
       s.camX = hint.x;
@@ -116,9 +129,6 @@ function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
     cam.updateProjectionMatrix();
     audio.setListenerX(s.camX);
 
-    // Open field: world x under the cursor for move orders.
-    if (engine instanceof OpenFieldEngine) engine.cursorX = s.camX + input.mouseNdc.x * (viewW / 2);
-
     // Presentation.
     const scene = engine.scene();
     if (engine instanceof EngineBase) director.process(engine.drainPresentationEvents(), w, scene);
@@ -145,6 +155,37 @@ function GameDriver({ engine, paused, onPause, onFinished }: DriverProps) {
   return <primitive object={particles.group} />;
 }
 
+/**
+ * Adaptive resolution: drops the render scale when frames run long (phones, weak laptops) and
+ * raises it again when there is headroom. Measured over 1.5 s windows; changes in 0.25 steps.
+ */
+function AdaptiveResolution({ max }: { max: number }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const st = useRef({ dpr: max, frames: 0, time: 0, good: 0 });
+  useFrame((_, delta) => {
+    const s = st.current;
+    s.frames++;
+    s.time += Math.min(delta, 0.25);
+    if (s.time < 1.5) return;
+    const fps = s.frames / s.time;
+    s.frames = 0;
+    s.time = 0;
+    if (fps < 48 && s.dpr > 0.75) {
+      s.dpr = Math.max(0.75, s.dpr - 0.25);
+      s.good = 0;
+      setDpr(s.dpr);
+    } else if (fps > 57 && s.dpr < max) {
+      // Only climb back after a sustained run of smooth frames, to avoid oscillating.
+      if (++s.good >= 3) {
+        s.dpr = Math.min(max, s.dpr + 0.25);
+        s.good = 0;
+        setDpr(s.dpr);
+      }
+    } else s.good = 0;
+  });
+  return null;
+}
+
 export interface GameCanvasProps {
   engine: GameEngine;
   paused: boolean;
@@ -159,6 +200,9 @@ export function GameCanvas({ engine, paused, onPause, onFinished, onContextLost 
   const [lost, setLost] = useState(false);
   const worldRef = useRef(engine.world);
   worldRef.current = engine.world;
+  // Phones: start at ≤1.5× (a 3× retina screen would render 9× the pixels) and skip MSAA.
+  const [touch] = useState(isTouchDevice);
+  const maxDpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, touch ? 1.5 : 1.75);
 
   useEffect(() => {
     const el = wrap.current;
@@ -167,15 +211,25 @@ export function GameCanvas({ engine, paused, onPause, onFinished, onContextLost 
     // Touch: taps on the playfield only aim (orders); actions come from the on-screen controls.
     const onTouch = (e: TouchEvent) => {
       e.preventDefault();
-      const t = e.touches[0];
+      const t = e.changedTouches[0];
       if (!t) return;
       const r = el.getBoundingClientRect();
       input.mouseNdc.x = ((t.clientX - r.left) / r.width) * 2 - 1;
       input.mouseNdc.y = -(((t.clientY - r.top) / r.height) * 2 - 1);
+      // An armed order (Move → "tap the battlefield") fires at the tapped spot.
+      const { armed, arm } = useTapOrderStore.getState();
+      if (armed) {
+        input.tapVirtual(armed);
+        arm(null);
+      }
     };
+    // iOS Safari: block pinch-zoom gestures during play.
+    const onGesture = (e: Event) => e.preventDefault();
+    document.addEventListener('gesturestart', onGesture);
     el.addEventListener('touchstart', onTouch, { passive: false });
     return () => {
       el.removeEventListener('touchstart', onTouch);
+      document.removeEventListener('gesturestart', onGesture);
       input.detach();
     };
   }, []);
@@ -184,8 +238,8 @@ export function GameCanvas({ engine, paused, onPause, onFinished, onContextLost 
     <div ref={wrap} className="absolute inset-0 touch-none" aria-label="Game view" role="application">
       <Canvas
         orthographic
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
+        dpr={maxDpr}
+        gl={{ antialias: !touch, powerPreference: 'high-performance', alpha: false }}
         camera={{ position: [0, 4, 50], zoom: 60, near: 0.1, far: 500 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -206,6 +260,7 @@ export function GameCanvas({ engine, paused, onPause, onFinished, onContextLost 
         <hemisphereLight args={['#fff2dc', '#4a3c30', 1.1]} />
         <directionalLight position={[-8, 14, 12]} intensity={2.1} color="#fff0d8" />
         <directionalLight position={[10, 4, 6]} intensity={0.45} color="#c8d4ff" />
+        <AdaptiveResolution max={maxDpr} />
         <GameDriver engine={engine} paused={paused || lost} onPause={onPause} onFinished={onFinished} />
         <Environment scene={() => engine.scene()} />
         <WorldProps world={() => worldRef.current} />

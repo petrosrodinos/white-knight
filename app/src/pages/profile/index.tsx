@@ -96,7 +96,7 @@ export default function ProfilePage() {
 
           <Panel padding="md">
             <PanelHeader title="Fighters" eyebrow={`${unlocked.size} of ${CHARACTER_IDS.length} recruited`} />
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.25rem,1fr))] gap-3">
               {CHARACTER_IDS.map((id) => {
                 const isLocked = !unlocked.has(id);
                 return (

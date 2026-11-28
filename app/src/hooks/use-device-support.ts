@@ -85,6 +85,19 @@ export async function enterImmersivePlay(): Promise<void> {
   }
 }
 
+/**
+ * iPhone Safari has no Fullscreen API: the only way to lose the browser bars is to launch the game
+ * from the home screen. True when that tip is worth showing (iPhone/iPod, not already installed).
+ */
+export function suggestHomeScreenInstall(): boolean {
+  try {
+    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+    return /iPhone|iPod/.test(navigator.userAgent) && !standalone;
+  } catch {
+    return false;
+  }
+}
+
 let snapshot: DeviceSupport | null = null;
 let snapshotKey = '';
 
@@ -107,7 +120,12 @@ function subscribe(cb: () => void) {
   window.addEventListener('orientationchange', cb);
   const mq = window.matchMedia?.('(pointer: coarse)');
   mq?.addEventListener?.('change', cb);
+  // iOS reports the new size after rotation on the visual viewport first.
+  window.visualViewport?.addEventListener('resize', cb);
+  screen.orientation?.addEventListener?.('change', cb);
   return () => {
+    window.visualViewport?.removeEventListener('resize', cb);
+    screen.orientation?.removeEventListener?.('change', cb);
     window.removeEventListener('resize', cb);
     window.removeEventListener('orientationchange', cb);
     mq?.removeEventListener?.('change', cb);

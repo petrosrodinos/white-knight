@@ -39,7 +39,7 @@ export function CharacterPortrait({ id, locked, lockHint, selected, size = 'md',
         placeholder={<span className="font-display text-4xl font-black text-iron-300/70">{initials(c.name)}</span>}
       />
       <div className={cn('flex flex-1 flex-col px-2.5 pb-2 pt-1.5', size === 'sm' && 'px-2 pb-1.5 pt-1')}>
-        <span className={cn('font-heading font-bold leading-tight', size === 'sm' ? 'text-[0.78rem]' : 'text-[0.95rem]', locked ? 'text-fg-subtle' : 'text-parchment-50')}>
+        <span className={cn('font-heading font-bold leading-tight break-words hyphens-auto', size === 'sm' ? 'text-[0.78rem]' : 'text-[0.95rem]', locked ? 'text-fg-subtle' : 'text-parchment-50')}>
           {c.name}
         </span>
         {c.alias && !locked && <span className="text-[0.85rem] italic leading-tight text-fg-muted">{c.alias}</span>}

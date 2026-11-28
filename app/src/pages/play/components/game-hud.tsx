@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { enterImmersivePlay } from '@/hooks/use-device-support';
 import type { GameEngine, HudSnapshot } from '@/core/engine/engine-types';
 import { useCalloutStore, useHudStore } from '@/core/hud/hud-store';
 import { formatKeyCode, useSettingsStore } from '@/core/settings/settings-store';
@@ -7,6 +8,25 @@ import { useSessionStore } from '@/stores/session-store';
 import { BossHealthBar, Button, HudBanner, KeyCap, HudCorner, HudLabel, HudLayer, HudName, HudStat, IconGear, IconSkull, IconSword, IconShield, ManaBar, SegmentedHealthBar, cn } from '@/ui';
 
 const ORDER_LABEL: Record<string, string> = { advance: 'Follow', move: 'Move', hold: 'Hold', retreat: 'Retreat', charge: 'Charge' };
+
+/** SVG "expand" glyph for the full-screen button. */
+function IconFullscreen({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+  );
+}
+
+const subscribeFullscreen = (cb: () => void) => {
+  document.addEventListener('fullscreenchange', cb);
+  return () => document.removeEventListener('fullscreenchange', cb);
+};
+/** Whether the Fullscreen API exists here (not on iPhone) and whether the page is full screen now. */
+function useFullscreen() {
+  const active = useSyncExternalStore(subscribeFullscreen, () => !!document.fullscreenElement, () => false);
+  return { available: typeof document !== 'undefined' && !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false, active };
+}
 
 function Lives({ lives, max }: { lives: number; max: number }) {
   if (max <= 1) return null;
@@ -29,16 +49,16 @@ function Lives({ lives, max }: { lives: number; max: number }) {
 }
 
 /** Energy-shield meter: cyan while ready, pulsing while up, amber + "Rebooting" when broken. */
-function ShieldMeter({ shield }: { shield: NonNullable<HudSnapshot['shield']> }) {
+function ShieldMeter({ shield, touch }: { shield: NonNullable<HudSnapshot['shield']>; touch: boolean }) {
   const key = useSettingsStore((s) => s.settings.keyBindings.shield[0]);
   const pct = Math.max(0, Math.min(1, shield.energy / shield.max)) * 100;
   return (
-    <div className="flex w-full max-w-[220px] items-center gap-2" aria-label={`Energy shield ${Math.round(pct)} percent${shield.broken ? ', rebooting' : ''}`}>
+    <div className="flex w-full max-w-[220px] items-center gap-2 short:max-w-[160px]" aria-label={`Energy shield ${Math.round(pct)} percent${shield.broken ? ', rebooting' : ''}`}>
       <IconShield className={cn('size-4 shrink-0', shield.broken ? 'text-oxblood-300' : 'text-[#8fdcff]')} aria-hidden />
       <div className={cn('h-2 flex-1 overflow-hidden rounded-full border border-[#0b0807] bg-night-900/70', shield.active && 'motion-safe:animate-pulse-soft')}>
         <div className={cn('h-full transition-[width] duration-150', shield.broken ? 'bg-[#e0a040]' : 'bg-[linear-gradient(90deg,#3d8fc4,#8fdcff)]')} style={{ width: `${pct}%` }} />
       </div>
-      <HudLabel>{shield.broken ? 'Rebooting' : key ? formatKeyCode(key) : ''}</HudLabel>
+      <HudLabel>{shield.broken ? 'Rebooting' : touch ? '' : key ? formatKeyCode(key) : ''}</HudLabel>
     </div>
   );
 }
@@ -130,7 +150,8 @@ function Squads({ hud }: { hud: HudSnapshot }) {
   );
 }
 
-export function GameHud({ engine, onPause, showControls = true }: { engine: GameEngine; onPause: () => void; showControls?: boolean }) {
+export function GameHud({ engine, onPause, touch = false }: { engine: GameEngine; onPause: () => void; touch?: boolean }) {
+  const fullscreen = useFullscreen();
   const hud = useHudStore((s) => s.hud);
   const fps = useHudStore((s) => s.fps);
   const showFps = useSettingsStore((s) => s.settings.showFps);
@@ -143,7 +164,7 @@ export function GameHud({ engine, onPause, showControls = true }: { engine: Game
       <HudCorner position="top-left" scrim>
         <HudName>{hud.playerName}</HudName>
         <SegmentedHealthBar current={hud.player.hp} max={hud.player.maxHp} segments={hud.player.segments} tone="health" size="md" label={`${hud.playerName} health`} />
-        {hud.shield && <ShieldMeter shield={hud.shield} />}
+        {hud.shield && <ShieldMeter shield={hud.shield} touch={touch} />}
         <div className="flex items-center gap-3">
           <Lives lives={hud.lives} max={hud.maxLives} />
           {hud.enemiesRemaining !== null && <HudStat label="Enemies" value={hud.enemiesRemaining} icon={<IconSkull className="size-4" aria-hidden />} />}
@@ -167,7 +188,7 @@ export function GameHud({ engine, onPause, showControls = true }: { engine: Game
       </HudCorner>
 
       <HudCorner position="top-center" className="w-[min(560px,46vw)] max-w-none">
-        <HudStat label="Kills" value={hud.kills} large icon={<IconSword className="size-5" aria-hidden />} />
+        <HudStat label="Kills" value={hud.kills} large={!touch} icon={<IconSword className="size-5" aria-hidden />} />
         {hud.boss && (
           <div className="mt-1 flex w-full flex-col items-stretch gap-1">
             <BossHealthBar name={hud.boss.name} current={hud.boss.hp} max={hud.boss.maxHp} subtitle={hud.boss.caption ?? hud.objective} />
@@ -184,11 +205,16 @@ export function GameHud({ engine, onPause, showControls = true }: { engine: Game
       <HudCorner position="top-right" scrim interactive>
         <div className="flex items-center gap-2">
           <div className="flex flex-col items-end">
-            <HudName>{hud.missionLabel}</HudName>
-            <HudLabel>{hud.stageLabel}</HudLabel>
-            <HudLabel>Level {level}</HudLabel>
+            <HudName className="max-w-[24vw] truncate">{hud.missionLabel}</HudName>
+            <HudLabel className="short:hidden">{hud.stageLabel}</HudLabel>
+            <HudLabel className="short:hidden">Level {level}</HudLabel>
           </div>
-          <Button variant="icon" size="sm" aria-label="Pause" onClick={onPause} clickSound="ui-click">
+          {touch && fullscreen.available && !fullscreen.active && (
+            <Button variant="icon" size={touch ? 'md' : 'sm'} aria-label="Full screen" onClick={() => void enterImmersivePlay()} clickSound="ui-click">
+              <IconFullscreen className="size-5" />
+            </Button>
+          )}
+          <Button variant="icon" size={touch ? 'md' : 'sm'} aria-label="Pause" onClick={onPause} clickSound="ui-click">
             <IconGear className="size-5" aria-hidden />
           </Button>
         </div>
@@ -201,15 +227,15 @@ export function GameHud({ engine, onPause, showControls = true }: { engine: Game
         {showFps && <HudLabel>{fps} FPS</HudLabel>}
       </HudCorner>
 
-      {showControls && <ControlsCorner controls={hud.controls} />}
+      {!touch && <ControlsCorner controls={hud.controls} />}
       <MoveCallout />
       {hud.banner && (
-        <div key={hud.banner.id} className="absolute left-1/2 top-[30%] -translate-x-1/2 animate-slam-in" role="status" aria-live="polite">
+        <div key={hud.banner.id} className="absolute left-1/2 top-[30%] -translate-x-1/2 animate-slam-in short:top-[40%]" role="status" aria-live="polite">
           <HudBanner sub={hud.banner.subtitle}>{hud.banner.title}</HudBanner>
         </div>
       )}
 
-      {(hud.prompt || hud.objective) && !hud.boss && (
+      {(hud.prompt || (hud.objective && !(touch && hud.squads))) && !hud.boss && (
         <div className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-center">
           {hud.prompt && <div className="font-display text-base text-parchment-50 drop-shadow-[0_2px_2px_rgb(0_0_0/0.9)] sm:text-lg">{hud.prompt}</div>}
           {!hud.prompt && <HudLabel>{hud.objective}</HudLabel>}
@@ -229,9 +255,11 @@ export function GameHud({ engine, onPause, showControls = true }: { engine: Game
 
       {engine instanceof OpenFieldEngine && (
         <>
-          <HudCorner position="bottom-left" className="max-w-[44vw] sm:max-w-[30vw]">
-            <Squads hud={hud} />
-          </HudCorner>
+          {!touch && (
+            <HudCorner position="bottom-left" className="max-w-[44vw] sm:max-w-[30vw]">
+              <Squads hud={hud} />
+            </HudCorner>
+          )}
           <div className="absolute bottom-[calc(3.2rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2">
             <Minimap engine={engine} />
           </div>

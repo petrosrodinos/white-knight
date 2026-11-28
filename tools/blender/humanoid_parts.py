@@ -917,6 +917,15 @@ def female_parts():
     chest.add(loft([1.485, 1.50], [S(0.14, 0.235, 2.4, rxb=0.132)] * 2, seg=16, mat="Secondary"))
     parts.append(("Armor_Plate_Chest_Female", chest, "J_Chest", None))
 
+    def near_drape():
+        # The game camera sees fighters yawed ~18 deg towards it (actor-layer YAW), which puts the cape's
+        # near edge (Blender -Y = camera side) in front of anything hanging straight down the back. This
+        # lock falls over the near shoulder blade *outside* the cape edge, so the hair reads in game.
+        return sweep([(-0.07, -0.12, 1.63), (-0.15, -0.25, 1.52), (-0.21, -0.33, 1.38), (-0.24, -0.345, 1.24),
+                      (-0.25, -0.34, 1.12), (-0.245, -0.33, 1.02)],
+                     [S(0.045, 0.04), S(0.055, 0.045), S(0.055, 0.045), S(0.05, 0.04), S(0.04, 0.032), S(0.0, 0.0)],
+                     seg=10, normal_hint=(1, 0, 0), mat="Hair")
+
     # Long flowing hair with a fringe (helm off).
     cap = superquad(0.12, 0.11, 0.142, 2.2, 2.2, seg=18, rings=10, rxb=0.13, rzb=0.11, mat="Hair").move(0.006, 0, 1.674)
 
@@ -938,12 +947,21 @@ def female_parts():
         # locks framing the face, falling in front of the shoulders
         hair.add(sweep([(0.03, s * 0.105, 1.70), (0.03, s * 0.12, 1.60), (0.0, s * 0.13, 1.50), (-0.02, s * 0.125, 1.40)],
                        [S(0.03, 0.022), S(0.03, 0.024), S(0.026, 0.02), S(0.0, 0.0)], seg=8, normal_hint=(1, 0, 0), mat="Hair"))
+    hair.add(near_drape())
     parts.append(("Hair_Flowing", hair, "J_Head", None))
 
-    # Long tail that streams from beneath a closed helm (helm on).
-    tail = sweep([(-0.12, 0, 1.6), (-0.2, 0, 1.5), (-0.24, 0, 1.38), (-0.255, 0, 1.26), (-0.255, 0, 1.15), (-0.245, 0, 1.07)],
-                 [S(0.035, 0.065), S(0.035, 0.075), S(0.034, 0.075), S(0.03, 0.065), S(0.022, 0.05), S(0.0, 0.0)], seg=10,
-                 normal_hint=(0, 1, 0), mat="Hair")
+    # Long hair that streams from beneath a closed helm (helm on). It flares out behind the helm and
+    # falls in a broad sheet *outside* the cape (x < -0.24), so it reads in the side-on game camera
+    # even when the cape swings; two side locks spill over the shoulder plates.
+    tail = sweep([(-0.10, 0, 1.64), (-0.19, 0, 1.56), (-0.27, 0, 1.46), (-0.305, 0, 1.34), (-0.315, 0, 1.22),
+                  (-0.31, 0, 1.10), (-0.295, 0, 1.0)],
+                 [S(0.05, 0.09), S(0.055, 0.11), S(0.055, 0.12), S(0.05, 0.12), S(0.045, 0.11), S(0.035, 0.085), S(0.0, 0.0)],
+                 seg=12, normal_hint=(0, 1, 0), mat="Hair")
+    tail.deform(lambda v: Vector((v.x + 0.012 * math.sin(v.z * 30.0), v.y, v.z)))
+    for s in (1, -1):
+        tail.add(sweep([(-0.06, s * 0.11, 1.62), (-0.09, s * 0.17, 1.52), (-0.07, s * 0.2, 1.42), (-0.05, s * 0.2, 1.32)],
+                       [S(0.035, 0.03), S(0.038, 0.034), S(0.03, 0.028), S(0.0, 0.0)], seg=8, normal_hint=(1, 0, 0), mat="Hair"))
+    tail.add(near_drape())
     parts.append(("Hair_Tail", tail, "J_Head", None))
     return parts
 

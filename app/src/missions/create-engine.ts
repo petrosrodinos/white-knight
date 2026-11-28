@@ -11,6 +11,8 @@ export interface CreateEngineOptions {
   mode?: GameMode;
   playerName: string;
   seed?: number;
+  /** On-screen touch controls are in use (changes hint texts only). */
+  touch?: boolean;
   training?: { player: CharacterId; opponent: CharacterId; mounted: boolean };
 }
 
@@ -31,6 +33,7 @@ export function createEngine(id: MissionId, opts: CreateEngineOptions): GameEngi
     seed: opts.seed ?? (Date.now() & 0x7fffffff),
     missionLabel: `Mission ${meta.number} · ${meta.title}`,
     playerName: opts.playerName,
+    touch: opts.touch ?? false,
   };
   const mc = missionConfig(id, opts.training);
   switch (mc.engine) {

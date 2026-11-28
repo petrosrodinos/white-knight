@@ -8,7 +8,7 @@ import { audio } from '@/core/audio/audio-manager';
 import type { GameEngine, RunOutcome } from '@/core/engine/engine-types';
 import { resetHud, useHudStore } from '@/core/hud/hud-store';
 import { input } from '@/core/input/input-manager';
-import { enterImmersivePlay, useDeviceSupport } from '@/hooks/use-device-support';
+import { ROTATE_BELOW_WIDTH, enterImmersivePlay, suggestHomeScreenInstall, useDeviceSupport } from '@/hooks/use-device-support';
 import { MISSIONS_BY_ID, nextMissionId } from '@/missions/catalog';
 import { createEngine, missionConfig } from '@/missions/create-engine';
 import type { MissionConfig } from '@/missions/configs';
@@ -137,8 +137,10 @@ export default function PlayPage() {
   // Create the engine for each run (restart = new key).
   const loaded = phase !== 'loading';
   const playerName = useRef(me?.username ?? 'Knight');
+  // Captured once: hint texts follow the input method the run started with.
+  const touchRun = useRef(device.isTouch);
   const engine = useMemo<GameEngine | null>(
-    () => (loaded && missionId ? createEngine(missionId, { mode, playerName: playerName.current, training, seed: 1 + runKey * 7919 + (missionId.charCodeAt(2) << 8) }) : null),
+    () => (loaded && missionId ? createEngine(missionId, { mode, playerName: playerName.current, touch: touchRun.current, training, seed: 1 + runKey * 7919 + (missionId.charCodeAt(2) << 8) }) : null),
     // runKey forces a fresh engine on restart.
     [loaded, missionId, mode, training, runKey],
   );
@@ -157,6 +159,28 @@ export default function PlayPage() {
     },
     [],
   );
+
+  // Turning the phone to portrait mid-fight pauses the run; the rotate notice covers the screen and
+  // the pause menu is waiting when the player turns back.
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const onResize = () => {
+      if (window.innerWidth < ROTATE_BELOW_WIDTH && window.innerHeight > window.innerWidth) setPaused(true);
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, [phase]);
+
+  // Resuming on a touch screen re-enters full screen + landscape lock (both need a user gesture,
+  // and both are lost when the player swipes out of full screen or the OS rotates the page).
+  const resume = useCallback(() => {
+    if (device.isTouch) void enterImmersivePlay();
+    setPaused(false);
+  }, [device.isTouch]);
 
   // Auto-pause when the tab is hidden or the window loses focus mid-fight.
   useEffect(() => {
@@ -246,7 +270,7 @@ export default function PlayPage() {
   const flight = missionId === 'm09' || missionId === 'm11';
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-night-950 text-fg">
+    <div className="wk-play-root fixed inset-0 overflow-hidden bg-night-950 text-fg">
       {engine && phase !== 'loading' && (
         <ErrorBoundary
           fallback={({ error, reset }) => (
@@ -263,16 +287,16 @@ export default function PlayPage() {
           )}
         >
           <GameCanvas key={runKey} engine={engine} paused={paused || phase !== 'playing'} onPause={() => phase === 'playing' && setPaused((p) => !p)} onFinished={() => void finish()} />
-          {phase === 'playing' && <GameHud engine={engine} onPause={() => setPaused(true)} showControls={!device.isTouch} />}
-          {phase === 'playing' && device.isTouch && !paused && <TouchControls engineKind={meta.engine} flight={flight} />}
+          {phase === 'playing' && <GameHud engine={engine} onPause={() => setPaused(true)} touch={device.isTouch} />}
+          {phase === 'playing' && device.isTouch && !paused && !device.rotate && <TouchControls engineKind={meta.engine} flight={flight} />}
         </ErrorBoundary>
       )}
 
       {phase === 'loading' && <LoadingScreen progress={progress} title={meta.title} label={`Mission ${meta.number} · ${meta.engineLabel}`} />}
 
       {phase === 'ready' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-night-950/60 p-4">
-          <Panel className="w-full max-w-lg animate-rise-in text-center">
+        <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-night-950/60 p-4 short:p-2 [touch-action:pan-y]">
+          <Panel className="my-auto w-full max-w-lg animate-rise-in text-center short:!py-3">
             <PanelHeader eyebrow={`Mission ${meta.number} · ${meta.engineLabel}`} title={meta.title} />
             <p className="mb-2 text-fg-muted">{meta.objective}</p>
             <p className="mb-2 font-heading text-sm font-bold tracking-wider text-parchment-100">
@@ -297,12 +321,17 @@ export default function PlayPage() {
             >
               To battle!
             </Button>
-            <p className="mt-3 text-xs text-fg-subtle">{device.isTouch ? 'Use the on-screen stick and buttons.' : 'WASD move · Space dodge · Shift block · LMB / RMB attack · Esc pause'}</p>
+            <p className="mt-3 text-xs text-fg-subtle">
+              {device.isTouch ? 'Touch the left side to move; actions are on the right. Hold the phone sideways.' : 'WASD move · Space dodge · Shift block · LMB / RMB attack · Esc pause'}
+            </p>
+            {device.isTouch && suggestHomeScreenInstall() && (
+              <p className="mt-1 text-xs text-fg-subtle">For full screen on iPhone: Share → Add to Home Screen, then play from the icon.</p>
+            )}
           </Panel>
         </div>
       )}
 
-      <PauseMenu open={paused && phase === 'playing'} onResume={() => setPaused(false)} onRestart={() => void restart()} onQuit={quit} missionTitle={meta.title} objective={objective} />
+      <PauseMenu open={paused && phase === 'playing'} onResume={resume} onRestart={() => void restart()} onQuit={quit} missionTitle={meta.title} objective={objective} />
 
       {phase === 'results' && outcome && (
         <ResultsScreen

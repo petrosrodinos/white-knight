@@ -44,8 +44,8 @@ export interface SegmentedHealthBarProps {
   className?: string;
 }
 
-const segH = { sm: 'h-2.5', md: 'h-4', lg: 'h-5' } as const;
-const segW = { sm: 'w-5', md: 'w-10', lg: 'w-14' } as const;
+const segH = { sm: 'h-2.5', md: 'h-4 short:h-3', lg: 'h-5 short:h-4' } as const;
+const segW = { sm: 'w-5', md: 'w-10 short:w-7', lg: 'w-14 short:w-10' } as const;
 
 /**
  * Block-based health bar. Each block holds max/segments HP and drains left→right-most first;
@@ -128,8 +128,8 @@ export function BossHealthBar({ name, current, max, subtitle, phases = [], class
   return (
     <div className={cn('w-full max-w-3xl', className)}>
       <div className="mb-1 flex items-end justify-between px-1">
-        <span className="wk-hud-text font-display text-lg md:text-xl">{name}</span>
-        {subtitle && <span className="wk-hud-label">{subtitle}</span>}
+        <span className="wk-hud-text font-display text-lg md:text-xl short:!text-base">{name}</span>
+        {subtitle && <span className="wk-hud-label short:hidden">{subtitle}</span>}
       </div>
       <div
         role="progressbar"
@@ -137,7 +137,7 @@ export function BossHealthBar({ name, current, max, subtitle, phases = [], class
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.round(hp)}
-        className="wk-frame wk-frame--bronze relative h-7 !rounded-[4px] !border-[3px] p-0 !shadow-[0_6px_18px_-4px_rgb(0_0_0/0.9)]"
+        className="wk-frame wk-frame--bronze relative h-7 short:h-5 !rounded-[4px] !border-[3px] p-0 !shadow-[0_6px_18px_-4px_rgb(0_0_0/0.9)]"
       >
         <div className="absolute inset-0 overflow-hidden rounded-[1px] bg-[linear-gradient(180deg,#0b0807,#221a14)]">
           <div className="absolute inset-y-0 left-0 bg-health-chip/85 transition-[width] duration-500 ease-out" style={{ width: `${clamp01(chip / max) * 100}%` }} />

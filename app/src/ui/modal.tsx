@@ -75,7 +75,7 @@ export function Modal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 short:p-1.5">
       <div
         className="absolute inset-0 animate-fade-in bg-night-950/80 backdrop-blur-[2px]"
         aria-hidden="true"
@@ -98,8 +98,8 @@ export function Modal({
           }
         }}
       >
-        <Panel metal={metal} surface={surface} padding="lg" as="div" className={cn('max-h-[88dvh] overflow-y-auto !px-4 sm:!px-7', className)}>
-          <div className="mb-4 flex items-start justify-between gap-4">
+        <Panel metal={metal} surface={surface} padding="lg" as="div" className={cn('max-h-[88dvh] overflow-y-auto overscroll-contain !px-4 sm:!px-7 short:max-h-[94dvh] short:!py-3', className)}>
+          <div className="mb-4 flex items-start justify-between gap-4 short:mb-2">
             <div>
               <h2 id={titleId} className="wk-engraved text-xl text-accent-strong in-[.wk-frame--parchment]:text-oxblood-700">
                 {title}

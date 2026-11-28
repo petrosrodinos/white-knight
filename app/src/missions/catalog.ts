@@ -7,6 +7,13 @@ import type { EngineKind, MissionId } from '@/content/ids';
 export interface StoryLine {
   speaker?: string;
   text: string;
+  /** Replacement text on touch devices (lines that name keyboard keys). */
+  touchText?: string;
+}
+
+/** Pick the touch wording of lines that mention keys when playing on a touch screen. */
+export function linesForDevice(lines: StoryLine[], isTouch: boolean): StoryLine[] {
+  return isTouch ? lines.map((l) => (l.touchText ? { ...l, text: l.touchText } : l)) : lines;
 }
 
 export interface MissionMeta {
@@ -39,7 +46,7 @@ export const MISSIONS: MissionMeta[] = [
     briefing: [
       { text: 'Smoke rises over the border villages. An invading host has crossed into the kingdom and made camp at the edge of the old forest.' },
       { speaker: 'The King', text: 'Ride out, White Knight. Lead our foot and horse. Break their commanders and their army will scatter like leaves.' },
-      { speaker: 'Orders', text: 'Tab selects a company. Q sends it to your cursor, R holds, F retreats, middle mouse charges. Fight at the front yourself — but do not fall.' },
+      { speaker: 'Orders', text: 'Tab selects a company. Q sends it to your cursor, R holds, F retreats, middle mouse charges. Fight at the front yourself — but do not fall.', touchText: 'Tap a company to command it, then order it to Move, Hold, Retreat or Charge. Fight at the front yourself — but do not fall.' },
     ],
     outro: [
       { text: 'The enemy line breaks. Banners fall into the mud as their soldiers flee through the trees.' },
@@ -158,7 +165,7 @@ export const MISSIONS: MissionMeta[] = [
     briefing: [
       { text: 'Servants and the walking dead fill the fortress. In the dungeon, your friend waits — eyes glowing with a sickly light.' },
       { speaker: 'White Knight', text: 'Forgive me, friend. I must strike you to free you.' },
-      { speaker: 'Tag Team', text: 'Green Chestnut fights beside you against your bewitched friend — press E to swap. Against the Witch, Brown Feather herself joins you: if the Witch stuns your fighter, your partner tags in.' },
+      { speaker: 'Tag Team', text: 'Green Chestnut fights beside you against your bewitched friend — press E to swap. Against the Witch, Brown Feather herself joins you: if the Witch stuns your fighter, your partner tags in.', touchText: 'Green Chestnut fights beside you against your bewitched friend — tap Tag to swap. Against the Witch, Brown Feather herself joins you: if the Witch stuns your fighter, your partner tags in.' },
     ],
     outro: [{ text: 'The curse breaks. The Evil Witch’s power gutters out, and the fortress falls silent.' }],
   },
@@ -205,7 +212,7 @@ export const MISSIONS: MissionMeta[] = [
     environments: ['Balkan Forest', 'Valachia Mountains', 'German Fields'], illustration: art('m14'),
     briefing: [
       { text: 'The Duke has agreed to receive Green Chestnut at court. The journey is long: bandits, wolves and Balkan soldiers prowl every road.' },
-      { speaker: 'Together', text: 'Green Chestnut travels with you. Press E to swap between the White Knight and Green Chestnut. If one falls, the other fights on until the wave is cleared.' },
+      { speaker: 'Together', text: 'Green Chestnut travels with you. Press E to swap between the White Knight and Green Chestnut. If one falls, the other fights on until the wave is cleared.', touchText: 'Green Chestnut travels with you. Tap Swap to change between the White Knight and Green Chestnut. If one falls, the other fights on until the wave is cleared.' },
     ],
     outro: [{ text: 'At the Duke’s court, Green Chestnut is accepted with honour. A wedding is planned for the spring.' }],
   },

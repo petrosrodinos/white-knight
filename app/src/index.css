@@ -11,6 +11,8 @@
 @import '@fontsource/eb-garamond/600.css';
 
 @custom-variant reduced-motion (&:where([data-reduced-motion='true'] *, [data-reduced-motion='true']));
+/* Short landscape screens (phones held sideways): compact HUD and panels. */
+@custom-variant short (@media (max-height: 520px));
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens. Warm, earthy and muted; the three magic accents are the only
@@ -515,4 +517,18 @@ html[data-reduced-motion='true'] *::after {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Game route on touch screens: no page bounce, pinch-zoom, text selection or long-press callouts. */
+html:has(.wk-play-root),
+html:has(.wk-play-root) body {
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+.wk-play-root {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }

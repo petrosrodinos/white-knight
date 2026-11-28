@@ -1,4 +1,5 @@
-import type { MissionMeta } from '@/missions/catalog';
+import { linesForDevice, type MissionMeta } from '@/missions/catalog';
+import { useDeviceSupport } from '@/hooks/use-device-support';
 import { toRoman } from '@/lib/format';
 import { ArtImage, Button, IconLock, Modal } from '@/ui';
 import { ControlsReminder } from './controls-reminder';
@@ -10,6 +11,7 @@ interface Props {
 
 /** Everything the briefing page shows (story, objective, lands, controls), as a read-only modal for locked missions. */
 export function MissionInfoModal({ mission, onClose }: Props) {
+  const { isTouch } = useDeviceSupport();
   if (!mission) return null;
   return (
     <Modal
@@ -37,7 +39,7 @@ export function MissionInfoModal({ mission, onClose }: Props) {
                 Story
               </h3>
               <div className="flex flex-col gap-2.5 rounded-[4px] bg-parchment-100/90 px-4 py-3 text-ink">
-                {mission.briefing.map((l, i) => (
+                {linesForDevice(mission.briefing, isTouch).map((l, i) => (
                   <p key={i} className={l.speaker ? '' : 'italic'}>
                     {l.speaker && <strong className="font-heading text-oxblood-700">{l.speaker}: </strong>}
                     {l.text}

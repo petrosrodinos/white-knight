@@ -39,15 +39,15 @@ export function ResultsScreen({ meta, outcome, submit, onRetry, onNext, onMenu }
 
   if (!storyDone) {
     return (
-      <div className="absolute inset-0 z-40 flex items-end justify-center bg-night-950/55 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:items-center">
+      <div className="absolute inset-0 z-40 flex items-end justify-center overflow-y-auto bg-night-950/55 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:items-center short:p-2 [touch-action:pan-y]">
         <DialogueBox lines={meta.outro} onDone={() => setStoryDone(true)} doneLabel="See results" className="w-full max-w-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-night-950/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="results-title">
-      <Panel metal={victory ? 'bronze' : 'oxblood'} className="my-auto w-full max-w-2xl animate-rise-in">
+    <div className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto overscroll-contain bg-night-950/70 p-3 sm:p-6 short:p-1.5 [touch-action:pan-y]" role="dialog" aria-modal="true" aria-labelledby="results-title">
+      <Panel metal={victory ? 'bronze' : 'oxblood'} className="my-auto w-full max-w-2xl animate-rise-in short:!py-3">
         <PanelHeader eyebrow={`Mission ${meta.number} · ${meta.title}`} title={<span id="results-title">{victory ? 'Victory' : 'Defeat'}</span>} actions={res ? <RankBadge rank={res.rank} /> : undefined} />
         {!victory && outcome.failReason && <p className="mb-3 text-fg-muted">{outcome.failReason}.</p>}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -98,7 +98,7 @@ export function ResultsScreen({ meta, outcome, submit, onRetry, onNext, onMenu }
           )}
         </div>
 
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end short:flex-row short:flex-wrap short:justify-end">
           <Button variant="ghost" onClick={onMenu}>
             Main menu
           </Button>

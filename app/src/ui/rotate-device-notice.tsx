@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { cn } from './cn';
 
 export interface RotateDeviceNoticeProps {
@@ -11,7 +12,7 @@ export interface RotateDeviceNoticeProps {
  * The animated phone respects reduced motion (global rule).
  */
 export function RotateDeviceNotice({ overlay = true, className }: RotateDeviceNoticeProps) {
-  return (
+  const notice = (
     <div
       role="alertdialog"
       aria-live="assertive"
@@ -37,4 +38,6 @@ export function RotateDeviceNotice({ overlay = true, className }: RotateDeviceNo
       </div>
     </div>
   );
+  // As an overlay it is portalled to <body> so it sits above modals (the pause menu) too.
+  return overlay && typeof document !== 'undefined' ? createPortal(notice, document.body) : notice;
 }
