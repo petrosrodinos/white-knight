@@ -108,6 +108,14 @@ export const MissionRank: {
 export type MissionRank = (typeof MissionRank)[keyof typeof MissionRank]
 
 
+export const GameMode: {
+  story: 'story',
+  unlimited: 'unlimited'
+};
+
+export type GameMode = (typeof GameMode)[keyof typeof GameMode]
+
+
 export const GameRunStatus: {
   started: 'started',
   completed: 'completed',
@@ -134,6 +142,10 @@ export const Difficulty: typeof $Enums.Difficulty
 export type MissionRank = $Enums.MissionRank
 
 export const MissionRank: typeof $Enums.MissionRank
+
+export type GameMode = $Enums.GameMode
+
+export const GameMode: typeof $Enums.GameMode
 
 export type GameRunStatus = $Enums.GameRunStatus
 
@@ -6728,6 +6740,7 @@ export namespace Prisma {
     duration_ms: number | null
     rank: $Enums.MissionRank | null
     difficulty: $Enums.Difficulty | null
+    mode: $Enums.GameMode | null
     created_at: Date | null
   }
 
@@ -6740,6 +6753,7 @@ export namespace Prisma {
     duration_ms: number | null
     rank: $Enums.MissionRank | null
     difficulty: $Enums.Difficulty | null
+    mode: $Enums.GameMode | null
     created_at: Date | null
   }
 
@@ -6752,6 +6766,7 @@ export namespace Prisma {
     duration_ms: number
     rank: number
     difficulty: number
+    mode: number
     created_at: number
     _all: number
   }
@@ -6776,6 +6791,7 @@ export namespace Prisma {
     duration_ms?: true
     rank?: true
     difficulty?: true
+    mode?: true
     created_at?: true
   }
 
@@ -6788,6 +6804,7 @@ export namespace Prisma {
     duration_ms?: true
     rank?: true
     difficulty?: true
+    mode?: true
     created_at?: true
   }
 
@@ -6800,6 +6817,7 @@ export namespace Prisma {
     duration_ms?: true
     rank?: true
     difficulty?: true
+    mode?: true
     created_at?: true
     _all?: true
   }
@@ -6899,6 +6917,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode: $Enums.GameMode
     created_at: Date
     _count: ScoreEntryCountAggregateOutputType | null
     _avg: ScoreEntryAvgAggregateOutputType | null
@@ -6930,6 +6949,7 @@ export namespace Prisma {
     duration_ms?: boolean
     rank?: boolean
     difficulty?: boolean
+    mode?: boolean
     created_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["scoreEntry"]>
@@ -6943,6 +6963,7 @@ export namespace Prisma {
     duration_ms?: boolean
     rank?: boolean
     difficulty?: boolean
+    mode?: boolean
     created_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["scoreEntry"]>
@@ -6956,6 +6977,7 @@ export namespace Prisma {
     duration_ms?: boolean
     rank?: boolean
     difficulty?: boolean
+    mode?: boolean
     created_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["scoreEntry"]>
@@ -6969,10 +6991,11 @@ export namespace Prisma {
     duration_ms?: boolean
     rank?: boolean
     difficulty?: boolean
+    mode?: boolean
     created_at?: boolean
   }
 
-  export type ScoreEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "mission_id" | "run_id" | "score" | "duration_ms" | "rank" | "difficulty" | "created_at", ExtArgs["result"]["scoreEntry"]>
+  export type ScoreEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "mission_id" | "run_id" | "score" | "duration_ms" | "rank" | "difficulty" | "mode" | "created_at", ExtArgs["result"]["scoreEntry"]>
   export type ScoreEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -6997,6 +7020,7 @@ export namespace Prisma {
       duration_ms: number
       rank: $Enums.MissionRank
       difficulty: $Enums.Difficulty
+      mode: $Enums.GameMode
       created_at: Date
     }, ExtArgs["result"]["scoreEntry"]>
     composites: {}
@@ -7430,6 +7454,7 @@ export namespace Prisma {
     readonly duration_ms: FieldRef<"ScoreEntry", 'Int'>
     readonly rank: FieldRef<"ScoreEntry", 'MissionRank'>
     readonly difficulty: FieldRef<"ScoreEntry", 'Difficulty'>
+    readonly mode: FieldRef<"ScoreEntry", 'GameMode'>
     readonly created_at: FieldRef<"ScoreEntry", 'DateTime'>
   }
     
@@ -8918,6 +8943,7 @@ export namespace Prisma {
     user_id: string | null
     mission_id: string | null
     status: $Enums.GameRunStatus | null
+    mode: $Enums.GameMode | null
     started_at: Date | null
     completed_at: Date | null
   }
@@ -8927,6 +8953,7 @@ export namespace Prisma {
     user_id: string | null
     mission_id: string | null
     status: $Enums.GameRunStatus | null
+    mode: $Enums.GameMode | null
     started_at: Date | null
     completed_at: Date | null
   }
@@ -8936,6 +8963,7 @@ export namespace Prisma {
     user_id: number
     mission_id: number
     status: number
+    mode: number
     started_at: number
     completed_at: number
     _all: number
@@ -8947,6 +8975,7 @@ export namespace Prisma {
     user_id?: true
     mission_id?: true
     status?: true
+    mode?: true
     started_at?: true
     completed_at?: true
   }
@@ -8956,6 +8985,7 @@ export namespace Prisma {
     user_id?: true
     mission_id?: true
     status?: true
+    mode?: true
     started_at?: true
     completed_at?: true
   }
@@ -8965,6 +8995,7 @@ export namespace Prisma {
     user_id?: true
     mission_id?: true
     status?: true
+    mode?: true
     started_at?: true
     completed_at?: true
     _all?: true
@@ -9047,6 +9078,7 @@ export namespace Prisma {
     user_id: string
     mission_id: string
     status: $Enums.GameRunStatus
+    mode: $Enums.GameMode
     started_at: Date
     completed_at: Date | null
     _count: GameRunCountAggregateOutputType | null
@@ -9073,6 +9105,7 @@ export namespace Prisma {
     user_id?: boolean
     mission_id?: boolean
     status?: boolean
+    mode?: boolean
     started_at?: boolean
     completed_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -9083,6 +9116,7 @@ export namespace Prisma {
     user_id?: boolean
     mission_id?: boolean
     status?: boolean
+    mode?: boolean
     started_at?: boolean
     completed_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -9093,6 +9127,7 @@ export namespace Prisma {
     user_id?: boolean
     mission_id?: boolean
     status?: boolean
+    mode?: boolean
     started_at?: boolean
     completed_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -9103,11 +9138,12 @@ export namespace Prisma {
     user_id?: boolean
     mission_id?: boolean
     status?: boolean
+    mode?: boolean
     started_at?: boolean
     completed_at?: boolean
   }
 
-  export type GameRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "mission_id" | "status" | "started_at" | "completed_at", ExtArgs["result"]["gameRun"]>
+  export type GameRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "mission_id" | "status" | "mode" | "started_at" | "completed_at", ExtArgs["result"]["gameRun"]>
   export type GameRunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -9128,6 +9164,7 @@ export namespace Prisma {
       user_id: string
       mission_id: string
       status: $Enums.GameRunStatus
+      mode: $Enums.GameMode
       started_at: Date
       completed_at: Date | null
     }, ExtArgs["result"]["gameRun"]>
@@ -9558,6 +9595,7 @@ export namespace Prisma {
     readonly user_id: FieldRef<"GameRun", 'String'>
     readonly mission_id: FieldRef<"GameRun", 'String'>
     readonly status: FieldRef<"GameRun", 'GameRunStatus'>
+    readonly mode: FieldRef<"GameRun", 'GameMode'>
     readonly started_at: FieldRef<"GameRun", 'DateTime'>
     readonly completed_at: FieldRef<"GameRun", 'DateTime'>
   }
@@ -13301,6 +13339,7 @@ export namespace Prisma {
     duration_ms: 'duration_ms',
     rank: 'rank',
     difficulty: 'difficulty',
+    mode: 'mode',
     created_at: 'created_at'
   };
 
@@ -13323,6 +13362,7 @@ export namespace Prisma {
     user_id: 'user_id',
     mission_id: 'mission_id',
     status: 'status',
+    mode: 'mode',
     started_at: 'started_at',
     completed_at: 'completed_at'
   };
@@ -13543,6 +13583,20 @@ export namespace Prisma {
    * Reference to a field of type 'MissionRank[]'
    */
   export type ListEnumMissionRankFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MissionRank[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'GameMode'
+   */
+  export type EnumGameModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GameMode'>
+    
+
+
+  /**
+   * Reference to a field of type 'GameMode[]'
+   */
+  export type ListEnumGameModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GameMode[]'>
     
 
 
@@ -13931,6 +13985,7 @@ export namespace Prisma {
     duration_ms?: IntFilter<"ScoreEntry"> | number
     rank?: EnumMissionRankFilter<"ScoreEntry"> | $Enums.MissionRank
     difficulty?: EnumDifficultyFilter<"ScoreEntry"> | $Enums.Difficulty
+    mode?: EnumGameModeFilter<"ScoreEntry"> | $Enums.GameMode
     created_at?: DateTimeFilter<"ScoreEntry"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
@@ -13944,6 +13999,7 @@ export namespace Prisma {
     duration_ms?: SortOrder
     rank?: SortOrder
     difficulty?: SortOrder
+    mode?: SortOrder
     created_at?: SortOrder
     user?: UserOrderByWithRelationInput
   }
@@ -13960,6 +14016,7 @@ export namespace Prisma {
     duration_ms?: IntFilter<"ScoreEntry"> | number
     rank?: EnumMissionRankFilter<"ScoreEntry"> | $Enums.MissionRank
     difficulty?: EnumDifficultyFilter<"ScoreEntry"> | $Enums.Difficulty
+    mode?: EnumGameModeFilter<"ScoreEntry"> | $Enums.GameMode
     created_at?: DateTimeFilter<"ScoreEntry"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "id" | "run_id">
@@ -13973,6 +14030,7 @@ export namespace Prisma {
     duration_ms?: SortOrder
     rank?: SortOrder
     difficulty?: SortOrder
+    mode?: SortOrder
     created_at?: SortOrder
     _count?: ScoreEntryCountOrderByAggregateInput
     _avg?: ScoreEntryAvgOrderByAggregateInput
@@ -13993,6 +14051,7 @@ export namespace Prisma {
     duration_ms?: IntWithAggregatesFilter<"ScoreEntry"> | number
     rank?: EnumMissionRankWithAggregatesFilter<"ScoreEntry"> | $Enums.MissionRank
     difficulty?: EnumDifficultyWithAggregatesFilter<"ScoreEntry"> | $Enums.Difficulty
+    mode?: EnumGameModeWithAggregatesFilter<"ScoreEntry"> | $Enums.GameMode
     created_at?: DateTimeWithAggregatesFilter<"ScoreEntry"> | Date | string
   }
 
@@ -14060,6 +14119,7 @@ export namespace Prisma {
     user_id?: StringFilter<"GameRun"> | string
     mission_id?: StringFilter<"GameRun"> | string
     status?: EnumGameRunStatusFilter<"GameRun"> | $Enums.GameRunStatus
+    mode?: EnumGameModeFilter<"GameRun"> | $Enums.GameMode
     started_at?: DateTimeFilter<"GameRun"> | Date | string
     completed_at?: DateTimeNullableFilter<"GameRun"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -14070,6 +14130,7 @@ export namespace Prisma {
     user_id?: SortOrder
     mission_id?: SortOrder
     status?: SortOrder
+    mode?: SortOrder
     started_at?: SortOrder
     completed_at?: SortOrderInput | SortOrder
     user?: UserOrderByWithRelationInput
@@ -14083,6 +14144,7 @@ export namespace Prisma {
     user_id?: StringFilter<"GameRun"> | string
     mission_id?: StringFilter<"GameRun"> | string
     status?: EnumGameRunStatusFilter<"GameRun"> | $Enums.GameRunStatus
+    mode?: EnumGameModeFilter<"GameRun"> | $Enums.GameMode
     started_at?: DateTimeFilter<"GameRun"> | Date | string
     completed_at?: DateTimeNullableFilter<"GameRun"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -14093,6 +14155,7 @@ export namespace Prisma {
     user_id?: SortOrder
     mission_id?: SortOrder
     status?: SortOrder
+    mode?: SortOrder
     started_at?: SortOrder
     completed_at?: SortOrderInput | SortOrder
     _count?: GameRunCountOrderByAggregateInput
@@ -14108,6 +14171,7 @@ export namespace Prisma {
     user_id?: StringWithAggregatesFilter<"GameRun"> | string
     mission_id?: StringWithAggregatesFilter<"GameRun"> | string
     status?: EnumGameRunStatusWithAggregatesFilter<"GameRun"> | $Enums.GameRunStatus
+    mode?: EnumGameModeWithAggregatesFilter<"GameRun"> | $Enums.GameMode
     started_at?: DateTimeWithAggregatesFilter<"GameRun"> | Date | string
     completed_at?: DateTimeNullableWithAggregatesFilter<"GameRun"> | Date | string | null
   }
@@ -14714,6 +14778,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
     user: UserCreateNestedOneWithoutScore_entriesInput
   }
@@ -14727,6 +14792,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
   }
 
@@ -14738,6 +14804,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutScore_entriesNestedInput
   }
@@ -14751,6 +14818,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -14763,6 +14831,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
   }
 
@@ -14774,6 +14843,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -14786,6 +14856,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -14848,6 +14919,7 @@ export namespace Prisma {
     id?: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
     user: UserCreateNestedOneWithoutGame_runsInput
@@ -14858,6 +14930,7 @@ export namespace Prisma {
     user_id: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
   }
@@ -14866,6 +14939,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     user?: UserUpdateOneRequiredWithoutGame_runsNestedInput
@@ -14876,6 +14950,7 @@ export namespace Prisma {
     user_id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -14885,6 +14960,7 @@ export namespace Prisma {
     user_id: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
   }
@@ -14893,6 +14969,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -14902,6 +14979,7 @@ export namespace Prisma {
     user_id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -15697,6 +15775,13 @@ export namespace Prisma {
     not?: NestedEnumMissionRankFilter<$PrismaModel> | $Enums.MissionRank
   }
 
+  export type EnumGameModeFilter<$PrismaModel = never> = {
+    equals?: $Enums.GameMode | EnumGameModeFieldRefInput<$PrismaModel>
+    in?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumGameModeFilter<$PrismaModel> | $Enums.GameMode
+  }
+
   export type ScoreEntryCountOrderByAggregateInput = {
     id?: SortOrder
     user_id?: SortOrder
@@ -15706,6 +15791,7 @@ export namespace Prisma {
     duration_ms?: SortOrder
     rank?: SortOrder
     difficulty?: SortOrder
+    mode?: SortOrder
     created_at?: SortOrder
   }
 
@@ -15723,6 +15809,7 @@ export namespace Prisma {
     duration_ms?: SortOrder
     rank?: SortOrder
     difficulty?: SortOrder
+    mode?: SortOrder
     created_at?: SortOrder
   }
 
@@ -15735,6 +15822,7 @@ export namespace Prisma {
     duration_ms?: SortOrder
     rank?: SortOrder
     difficulty?: SortOrder
+    mode?: SortOrder
     created_at?: SortOrder
   }
 
@@ -15751,6 +15839,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumMissionRankFilter<$PrismaModel>
     _max?: NestedEnumMissionRankFilter<$PrismaModel>
+  }
+
+  export type EnumGameModeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GameMode | EnumGameModeFieldRefInput<$PrismaModel>
+    in?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumGameModeWithAggregatesFilter<$PrismaModel> | $Enums.GameMode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGameModeFilter<$PrismaModel>
+    _max?: NestedEnumGameModeFilter<$PrismaModel>
   }
 
   export type UnlockedCharacterUser_idCharacter_idCompoundUniqueInput = {
@@ -15794,6 +15892,7 @@ export namespace Prisma {
     user_id?: SortOrder
     mission_id?: SortOrder
     status?: SortOrder
+    mode?: SortOrder
     started_at?: SortOrder
     completed_at?: SortOrder
   }
@@ -15803,6 +15902,7 @@ export namespace Prisma {
     user_id?: SortOrder
     mission_id?: SortOrder
     status?: SortOrder
+    mode?: SortOrder
     started_at?: SortOrder
     completed_at?: SortOrder
   }
@@ -15812,6 +15912,7 @@ export namespace Prisma {
     user_id?: SortOrder
     mission_id?: SortOrder
     status?: SortOrder
+    mode?: SortOrder
     started_at?: SortOrder
     completed_at?: SortOrder
   }
@@ -16412,6 +16513,10 @@ export namespace Prisma {
     set?: $Enums.MissionRank
   }
 
+  export type EnumGameModeFieldUpdateOperationsInput = {
+    set?: $Enums.GameMode
+  }
+
   export type UserUpdateOneRequiredWithoutScore_entriesNestedInput = {
     create?: XOR<UserCreateWithoutScore_entriesInput, UserUncheckedCreateWithoutScore_entriesInput>
     connectOrCreate?: UserCreateOrConnectWithoutScore_entriesInput
@@ -16782,6 +16887,13 @@ export namespace Prisma {
     not?: NestedEnumMissionRankFilter<$PrismaModel> | $Enums.MissionRank
   }
 
+  export type NestedEnumGameModeFilter<$PrismaModel = never> = {
+    equals?: $Enums.GameMode | EnumGameModeFieldRefInput<$PrismaModel>
+    in?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumGameModeFilter<$PrismaModel> | $Enums.GameMode
+  }
+
   export type NestedEnumMissionRankWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.MissionRank | EnumMissionRankFieldRefInput<$PrismaModel>
     in?: $Enums.MissionRank[] | ListEnumMissionRankFieldRefInput<$PrismaModel>
@@ -16790,6 +16902,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumMissionRankFilter<$PrismaModel>
     _max?: NestedEnumMissionRankFilter<$PrismaModel>
+  }
+
+  export type NestedEnumGameModeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GameMode | EnumGameModeFieldRefInput<$PrismaModel>
+    in?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GameMode[] | ListEnumGameModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumGameModeWithAggregatesFilter<$PrismaModel> | $Enums.GameMode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGameModeFilter<$PrismaModel>
+    _max?: NestedEnumGameModeFilter<$PrismaModel>
   }
 
   export type NestedEnumGameRunStatusFilter<$PrismaModel = never> = {
@@ -16944,6 +17066,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
   }
 
@@ -16955,6 +17078,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
   }
 
@@ -16996,6 +17120,7 @@ export namespace Prisma {
     id?: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
   }
@@ -17004,6 +17129,7 @@ export namespace Prisma {
     id?: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
   }
@@ -17233,6 +17359,7 @@ export namespace Prisma {
     duration_ms?: IntFilter<"ScoreEntry"> | number
     rank?: EnumMissionRankFilter<"ScoreEntry"> | $Enums.MissionRank
     difficulty?: EnumDifficultyFilter<"ScoreEntry"> | $Enums.Difficulty
+    mode?: EnumGameModeFilter<"ScoreEntry"> | $Enums.GameMode
     created_at?: DateTimeFilter<"ScoreEntry"> | Date | string
   }
 
@@ -17287,6 +17414,7 @@ export namespace Prisma {
     user_id?: StringFilter<"GameRun"> | string
     mission_id?: StringFilter<"GameRun"> | string
     status?: EnumGameRunStatusFilter<"GameRun"> | $Enums.GameRunStatus
+    mode?: EnumGameModeFilter<"GameRun"> | $Enums.GameMode
     started_at?: DateTimeFilter<"GameRun"> | Date | string
     completed_at?: DateTimeNullableFilter<"GameRun"> | Date | string | null
   }
@@ -18262,6 +18390,7 @@ export namespace Prisma {
     duration_ms: number
     rank: $Enums.MissionRank
     difficulty: $Enums.Difficulty
+    mode?: $Enums.GameMode
     created_at?: Date | string
   }
 
@@ -18276,6 +18405,7 @@ export namespace Prisma {
     id?: string
     mission_id: string
     status?: $Enums.GameRunStatus
+    mode?: $Enums.GameMode
     started_at?: Date | string
     completed_at?: Date | string | null
   }
@@ -18353,6 +18483,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -18364,6 +18495,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -18375,6 +18507,7 @@ export namespace Prisma {
     duration_ms?: IntFieldUpdateOperationsInput | number
     rank?: EnumMissionRankFieldUpdateOperationsInput | $Enums.MissionRank
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -18403,6 +18536,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -18411,6 +18545,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -18419,6 +18554,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     mission_id?: StringFieldUpdateOperationsInput | string
     status?: EnumGameRunStatusFieldUpdateOperationsInput | $Enums.GameRunStatus
+    mode?: EnumGameModeFieldUpdateOperationsInput | $Enums.GameMode
     started_at?: DateTimeFieldUpdateOperationsInput | Date | string
     completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }

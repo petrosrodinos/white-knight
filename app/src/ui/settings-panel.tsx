@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { GameAction } from '@/api/types';
 import { useSettingsStore, formatKeyCode } from '@/core/settings/settings-store';
 import { audio } from '@/core/audio/audio-manager';
-import { DifficultyFormOptions } from '@/config/constants/dropdowns/settings/difficulty-form.options';
 import { GameActionOptions, getGameActionLabel } from '@/config/constants/dropdowns/settings/game-action.options';
 import { cn } from './cn';
 import { Tabs, TabPanel, type TabItem } from './tabs';
@@ -41,7 +40,7 @@ export interface SettingsPanelProps {
 }
 
 /**
- * The complete settings UI (volume, accessibility, difficulty, key remapping) bound to the
+ * The complete settings UI (volume, accessibility, key remapping) bound to the
  * settings store. Changes apply instantly and are synced to the server by `startSettingsSync`.
  * Render it on the Settings page or inside the in-game pause menu.
  */
@@ -82,13 +81,6 @@ function GameplaySection() {
   const update = useSettingsStore((s) => s.update);
   return (
     <div className="flex max-w-xl flex-col gap-6">
-      <Select
-        label="Difficulty"
-        value={settings.difficulty}
-        options={DifficultyFormOptions}
-        onChange={(difficulty) => update({ difficulty })}
-        hint={DifficultyFormOptions.find((o) => o.value === settings.difficulty)?.description}
-      />
       <Toggle
         label="Reduced motion"
         description="Removes screen transitions, text animation and camera flourishes."

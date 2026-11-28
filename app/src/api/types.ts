@@ -1,4 +1,4 @@
-import type { CharacterId, Difficulty, EnemyType, MissionId } from '@/content/ids';
+import type { CharacterId, Difficulty, EnemyType, GameMode, MissionId } from '@/content/ids';
 
 /** Shapes mirror docs/contracts.md §2. Keep in sync with the API. */
 
@@ -66,6 +66,8 @@ export interface MissionStartResponse {
   runId: string;
   runToken: string;
   startedAt: string;
+  mode?: GameMode;
+  startLives?: number;
 }
 
 export interface MissionResult {
@@ -103,6 +105,8 @@ export type LeaderboardWindow = 'all' | 'monthly' | 'weekly';
 export type LeaderboardSort = 'points' | 'time';
 
 export interface LeaderboardQuery {
+  /** Story and Unlimited are ranked on separate boards. */
+  mode: GameMode;
   scope: LeaderboardScope;
   missionId?: MissionId;
   window: LeaderboardWindow;

@@ -168,10 +168,17 @@ export const REACH = {
 export const COMBO_CANCEL_FRACTION = 0.35;
 export const INPUT_BUFFER = 0.18;
 
+/** Roster damage bonuses (client feedback 2026-11-28). */
+export const DAMAGE_BONUS = { plus1: 1.15, plus2: 1.3 } as const;
+
+/**
+ * Lives (client feedback 2026-11-28). Story: 5, +1 for every story stage before this one; each stage
+ * starts with a fresh pool, so a defeat retries the stage with the same lives. Unlimited / Training: 3.
+ * Must match api/src/shared/constants/game.constants.ts `startLivesFor`.
+ */
 export const LIVES = {
-  quest: 3,
-  openField: 1,
-  duel: 1,
+  storyStart: 5,
+  unlimited: 3,
 } as const;
 
 /** Difficulty scales enemy damage dealt to the player and AI skill. */

@@ -2,6 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   CHARACTER_IDS,
   CharacterId,
+  GAME_MODES,
+  GameModeId,
   MISSION_IDS,
   MISSION_RANKS,
   MissionId,
@@ -42,6 +44,8 @@ export class MissionStartEntity implements MissionStartResponse {
   @ApiProperty() runId: string;
   @ApiProperty() runToken: string;
   @ApiProperty() startedAt: string;
+  @ApiProperty({ enum: GAME_MODES }) mode: GameModeId;
+  @ApiProperty({ example: 5 }) startLives: number;
 }
 
 export class ScoreBreakdownItemEntity {

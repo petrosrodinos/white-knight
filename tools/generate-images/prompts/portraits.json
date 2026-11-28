@@ -3,7 +3,7 @@
     "id": "portraits/white-knight",
     "outPath": "portraits/white-knight.webp",
     "style": "portrait",
-    "prompt": "Bust portrait of a single character. A heroic knight in gleaming white-silver plate armour, closed great helm with a narrow eye slit and a tall white plume, pale blue tabard with a gold cross on the chest, gold trim.",
+    "prompt": "Bust portrait of a single character. A heroic woman knight in gleaming white-silver plate armour shaped for a woman, helm held under her arm, long flowing golden-blond hair, determined face, pale blue tabard with a gold cross on the chest, gold trim, white cape.",
     "size": "1024x1024",
     "quality": "high",
     "background": "opaque",
@@ -26,7 +26,7 @@
     "id": "portraits/bronze-knight",
     "outPath": "portraits/bronze-knight.webp",
     "style": "portrait",
-    "prompt": "Bust portrait of a single character. The Bronze Knight \"Brown Feather\": a knight in bronze-brown plate armour, an open nasal helm showing a determined bearded face, one tall brown feather rising from the helm, tan leather straps.",
+    "prompt": "Bust portrait of a single character. The Bronze Knight \"Brown Feather\": a woman knight in bronze-brown plate armour shaped for a woman, an open nasal helm with one tall brown feather, long flowing red hair streaming out beneath it, freckled determined face, tan leather straps.",
     "size": "1024x1024",
     "quality": "high",
     "background": "opaque",
@@ -233,7 +233,7 @@
     "id": "portraits/deer-paladin",
     "outPath": "portraits/deer-paladin.webp",
     "style": "portrait",
-    "prompt": "Bust portrait of a single character. Renault the Deer Paladin: polished steel plate armour, closed great helm crowned with a pair of deer antlers, tan-brown tabard with dark brown trim.",
+    "prompt": "Bust portrait of a single character. Renault the Deer Paladin: polished steel plate armour, closed great helm crowned with a pair of deer antlers, light spring-green tabard with pale cream trim.",
     "size": "1024x1024",
     "quality": "high",
     "background": "opaque",
@@ -303,6 +303,98 @@
     "outPath": "portraits/emperor-knight.webp",
     "style": "portrait",
     "prompt": "Bust portrait of a single character. The Emperor Knight: ornate gold-plated armour with deep imperial purple cloth, a great helm encircled by a golden crown with a plume, a purple cape with gold embroidery, majestic.",
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "postprocess": [
+      {
+        "op": "fit",
+        "width": 768,
+        "height": 768,
+        "position": "centre"
+      },
+      {
+        "op": "webp",
+        "quality": 82,
+        "alphaQuality": 90
+      }
+    ],
+    "notes": "Character portrait"
+  },
+  {
+    "id": "portraits/charlemagne",
+    "outPath": "portraits/charlemagne.webp",
+    "style": "portrait",
+    "prompt": "Bust portrait of a single character. Emperor Charlemagne, King of the Franks: an old warrior-emperor with a long white beard and a golden crown, gilded plate armour over royal blue cloth with gold fleurs, a blue cape, kite shield, commanding gaze.",
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "postprocess": [
+      {
+        "op": "fit",
+        "width": 768,
+        "height": 768,
+        "position": "centre"
+      },
+      {
+        "op": "webp",
+        "quality": 82,
+        "alphaQuality": 90
+      }
+    ],
+    "notes": "Character portrait"
+  },
+  {
+    "id": "portraits/emperor-leo",
+    "outPath": "portraits/emperor-leo.webp",
+    "style": "portrait",
+    "prompt": "Bust portrait of a single character. Emperor Leo of the Eastern Empire: a bearded Byzantine emperor in gilded lamellar and plate armour, Tyrian-purple cloak with gold borders, a jewelled golden crown with hanging pearls, round shield, on a warhorse.",
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "postprocess": [
+      {
+        "op": "fit",
+        "width": 768,
+        "height": 768,
+        "position": "centre"
+      },
+      {
+        "op": "webp",
+        "quality": 82,
+        "alphaQuality": 90
+      }
+    ],
+    "notes": "Character portrait"
+  },
+  {
+    "id": "portraits/bulgar-prince",
+    "outPath": "portraits/bulgar-prince.webp",
+    "style": "portrait",
+    "prompt": "Bust portrait of a single character. The Bulgar Prince: a young steppe prince with long dark hair and beard, spiked conical helm with fur trim, mail shirt under a red and black fur-lined coat, a heavy war axe and round shield.",
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "postprocess": [
+      {
+        "op": "fit",
+        "width": 768,
+        "height": 768,
+        "position": "centre"
+      },
+      {
+        "op": "webp",
+        "quality": 82,
+        "alphaQuality": 90
+      }
+    ],
+    "notes": "Character portrait"
+  },
+  {
+    "id": "portraits/byzantine-general",
+    "outPath": "portraits/byzantine-general.webp",
+    "style": "portrait",
+    "prompt": "Bust portrait of a single character. The Byzantine General (Strategos): a veteran commander in gilded scale and plate armour, crimson cloak and plumed nasal helm, dark beard, a long spear and a round shield painted crimson and gold.",
     "size": "1024x1024",
     "quality": "high",
     "background": "opaque",

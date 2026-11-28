@@ -51,7 +51,11 @@ export class ProgressController {
     @CurrentUser('id') userId: string,
     @Body() dto: MissionStartDto,
   ) {
-    return this.progressService.startMission(userId, dto.missionId);
+    return this.progressService.startMission(
+      userId,
+      dto.missionId,
+      dto.mode ?? 'story',
+    );
   }
 
   @Post('mission-complete')

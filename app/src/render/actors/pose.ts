@@ -1,6 +1,6 @@
 import { attackPhase } from '@/core/sim/fighter';
 import type { Fighter } from '@/core/sim/types';
-import { loadoutFor, type Loadout } from '@/content/loadouts';
+import { loadoutFor, type HairPart, type Loadout } from '@/content/loadouts';
 import type { BakedModel } from '@/render/models/model-library';
 
 export interface Pose {
@@ -146,6 +146,15 @@ export function mountPose(f: Fighter, now: number): Pose {
   return { clip: 'Idle', time: now + offset, loop: true };
 }
 
+/** Griffon ridden on the ground in mounted rounds: flaps while moving, otherwise stands. */
+export function griffonPose(f: Fighter, now: number): Pose {
+  const offset = (f.id * 0.37) % 1;
+  if (f.action === 'dead') return { clip: 'Hit', time: 0.4, loop: false };
+  if (f.action === 'hit' || f.action === 'stagger') return { clip: 'Hit', time: Math.min(0.4, f.actionT), loop: false };
+  if (Math.abs(f.vx) > 0.4) return { clip: 'Fly', time: now + offset, loop: true };
+  return { clip: 'Idle', time: now + offset, loop: true };
+}
+
 /** Visibility mask of humanoid parts for a loadout + helmet state. Cached per key. */
 const maskCache = new WeakMap<BakedModel, Map<string, Uint8Array>>();
 
@@ -163,18 +172,32 @@ export function humanoidMask(model: BakedModel, skin: string, helmet: boolean): 
   mask = new Uint8Array(model.parts.length);
   // Multi-material parts export as e.g. Helm_Great_1; match the variant name or its numbered primitives.
   const is = (g: string, name: string) => g === name || (g.startsWith(name + '_') && /^\d+$/.test(g.slice(name.length + 1)));
+  const female = lo.body === 'female';
+  // `<part>_Female` replaces `<part>` on female bodies (tools/blender/humanoid_parts.py female_parts).
+  const femaleCores = new Set(model.parts.filter((p) => p.group.includes('_Female')).map((p) => p.group.replace('_Female', '')));
+  const flowing = lo.hair.includes('Flowing');
   model.parts.forEach((p, i) => {
-    const g = p.group;
+    const raw = p.group;
+    if (raw.includes('_Female') !== female && (raw.includes('_Female') || femaleCores.has(raw))) {
+      mask![i] = 0;
+      return;
+    }
+    const g = raw.replace('_Female', '');
     let show = false;
     if (g.startsWith('Base_')) show = true;
     else if (g.startsWith('Armor_')) show = lo.armor.some((a) => g.startsWith(`Armor_${a}_`));
     else if (g.startsWith('Helm_')) show = helmOn && is(g, `Helm_${lo.helm}`);
     else if (g.startsWith('Crest_')) show = helmOn && lo.crest !== null && is(g, `Crest_${lo.crest}`);
     else if (g.startsWith('Hair_')) {
-      const kind = g.slice(5).replace(/_\d+$/, '') as 'Short' | 'Long' | 'Beard';
-      const wanted = lo.hair.includes(kind) || (!helmOn && kind === 'Short' && lo.hair.length === 0 && lo.helm !== null);
-      if (!helmOn) show = wanted || (kind === 'Short' && lo.helm !== null && !lo.hair.includes('Long'));
-      else show = wanted && OPEN_HELMS.has(lo.helm!) && kind !== 'Short';
+      const kind = g.slice(5).replace(/_\d+$/, '') as HairPart | 'Tail';
+      if (kind === 'Flowing') show = flowing && !helmOn;
+      else if (kind === 'Tail') show = flowing && helmOn;
+      else if (flowing) show = false;
+      else {
+        const wanted = lo.hair.includes(kind) || (!helmOn && kind === 'Short' && lo.hair.length === 0 && lo.helm !== null);
+        if (!helmOn) show = wanted || (kind === 'Short' && lo.helm !== null && !lo.hair.includes('Long'));
+        else show = wanted && OPEN_HELMS.has(lo.helm!) && kind !== 'Short';
+      }
     } else if (g.startsWith('Back_')) show = lo.cape;
     else if (g.startsWith('Tabard_')) show = lo.tabard;
     else if (g.startsWith('Weapon_')) show = lo.weapon !== null && is(g, `Weapon_${lo.weapon}`);

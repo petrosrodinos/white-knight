@@ -50,7 +50,7 @@ export class LeaderboardService {
   /** Full ranking for a (scope, mission, window, sort) query, cached for 30 s. */
   private async getRanked(query: LeaderboardQueryType): Promise<RankedRow[]> {
     const version = (await this.cache.get<number>(VERSION_KEY)) ?? 0;
-    const key = `lb:${version}:${query.scope}:${query.missionId ?? '-'}:${query.window}:${query.sort}`;
+    const key = `lb:${version}:${query.mode}:${query.scope}:${query.missionId ?? '-'}:${query.window}:${query.sort}`;
     const cached = await this.cache.get<RankedRow[]>(key);
     if (cached) return cached;
 
@@ -64,6 +64,31 @@ export class LeaderboardService {
     query: LeaderboardQueryType,
   ): Promise<AggregateRow[]> {
     const since = windowStart(query.window);
+    const mode = query.mode;
+    const createdAt = since ? { created_at: { gte: since } } : {};
+
+    // Unlimited runs never touch campaign totals, so its boards always come from score entries.
+    if (mode === 'unlimited') {
+      if (query.scope === 'global') {
+        const groups = await this.prisma.scoreEntry.groupBy({
+          by: ['user_id', 'mission_id'],
+          where: { mode, ...createdAt },
+          _max: { score: true },
+        });
+        return sumBestPerMission(groups);
+      }
+      const groups = await this.prisma.scoreEntry.groupBy({
+        by: ['user_id'],
+        where: { mode, mission_id: query.missionId, ...createdAt },
+        _max: { score: true },
+        _min: { duration_ms: true },
+      });
+      return groups.map((g) => ({
+        userId: g.user_id,
+        points: g._max.score ?? 0,
+        bestTimeMs: g._min.duration_ms,
+      }));
+    }
 
     if (query.scope === 'global') {
       if (!since) {
@@ -79,7 +104,7 @@ export class LeaderboardService {
       }
       const groups = await this.prisma.scoreEntry.groupBy({
         by: ['user_id', 'mission_id'],
-        where: { created_at: { gte: since } },
+        where: { mode, created_at: { gte: since } },
         _max: { score: true },
       });
       return sumBestPerMission(groups);
@@ -99,7 +124,7 @@ export class LeaderboardService {
     }
     const groups = await this.prisma.scoreEntry.groupBy({
       by: ['user_id'],
-      where: { mission_id: query.missionId, created_at: { gte: since } },
+      where: { mode, mission_id: query.missionId, created_at: { gte: since } },
       _max: { score: true },
       _min: { duration_ms: true },
     });

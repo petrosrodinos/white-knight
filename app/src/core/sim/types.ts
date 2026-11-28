@@ -61,6 +61,10 @@ export interface FighterStats {
   flying: boolean;
   /** Multiplies the anticipation (wind-up) of attacks; rank-and-file enemies telegraph longer. */
   windup: number;
+  /** Roster damage bonus on every melee blow: "+1" = 1.15, "+2" = 1.3 (client feedback 2026-11-28). */
+  damageMult: number;
+  /** Extra multiplier while mounted (Emperor Leo). */
+  mountedDamageMult: number;
 }
 
 /** Visual identity resolved by the renderer (content/loadouts.ts). */

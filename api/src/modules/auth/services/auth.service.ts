@@ -1,3 +1,4 @@
+import { CURRENT_SAVE_VERSION } from '@/modules/progress/config/save.config';
 import {
   BadRequestException,
   ConflictException,
@@ -12,7 +13,7 @@ import { DEFAULT_SETTINGS } from '@/modules/profile/config/settings.config';
 import { ErrorMessages } from '@/shared/config/error-codes';
 import {
   FIRST_MISSION_ID,
-  STARTER_CHARACTER_ID,
+  STARTER_CHARACTER_IDS,
   UNLOCK_SOURCES,
 } from '@/shared/constants/game.constants';
 import { containsProfanity } from '@/shared/utils/profanity/profanity.utils';
@@ -70,7 +71,7 @@ export class AuthService {
           username: dto.username,
           username_normalized: usernameNormalized,
           password: passwordHash,
-          profile: { create: {} },
+          profile: { create: { save_version: CURRENT_SAVE_VERSION } },
           settings: {
             create: {
               key_bindings:
@@ -81,10 +82,10 @@ export class AuthService {
             create: { mission_id: FIRST_MISSION_ID, status: 'unlocked' },
           },
           unlocked_characters: {
-            create: {
-              character_id: STARTER_CHARACTER_ID,
+            create: STARTER_CHARACTER_IDS.map((character_id) => ({
+              character_id,
               source: UNLOCK_SOURCES.REGISTRATION,
-            },
+            })),
           },
         },
         select: { id: true, role: true, email: true, username: true },

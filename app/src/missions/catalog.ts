@@ -106,13 +106,13 @@ export const MISSIONS: MissionMeta[] = [
   },
   {
     id: 'm06', number: 6, title: 'Voyage Home', engine: 'quest', engineLabel: 'Quest → Duel',
-    synopsis: 'As the Mysterious Knight, sail home through storms and enemy ships.',
-    objective: 'Survive the voyage, then win a two-round duel against a Paladin.',
-    environments: ['Dark Tower Coast', 'Open Sea', 'European Coast'], illustration: art('m06'),
+    synopsis: 'As the Mysterious Knight, hold the deck of your ship on the long voyage home.',
+    objective: 'Repel the pirate boarders across three stretches of sea, then win a two-round duel against a Paladin.',
+    environments: ['Casting Off', 'Storm at Sea', 'Off the European Coast'], illustration: art('m06'),
     briefing: [
-      { text: 'The company sets sail from the tower coast. You stand watch as the Mysterious Knight.' },
-      { speaker: 'Mysterious Knight', text: 'Enemy ships fly the Cordovan flag. Their archers will rake our deck. Keep the shield high and mind the wind.' },
-      { text: 'On the European shore, a tournament Paladin mistakes you for the enemy and demands a duel.' },
+      { text: 'The company sets sail from the tower coast. You stand watch on deck as the Mysterious Knight.' },
+      { speaker: 'Mysterious Knight', text: 'Pirate ships fly the Cordovan flag. They will come alongside and board us — and their archers will rake the deck. Keep the shield high and mind the waves.' },
+      { text: 'When the ship finally grounds on the European shore, a tournament Paladin mistakes you for the enemy and demands a duel.' },
     ],
     outro: [
       { speaker: 'Blue Paladin', text: 'Forgive me — I see now you are a friend of the White Knight. The tournament grounds are open to you all.' },
@@ -133,7 +133,7 @@ export const MISSIONS: MissionMeta[] = [
     objective: 'Cross forest and lake, then defeat the Witch Spirit.',
     environments: ['Forest', 'Lake', 'Ancient Stone Grounds'], illustration: art('m08'),
     briefing: [
-      { text: 'Brown Feather has fallen under a curse. Only the Sacred Herb, which grows within the ancient stones, can save him.' },
+      { text: 'Brown Feather has fallen under a curse. Only the Sacred Herb, which grows within the ancient stones, can save her.' },
       { text: 'Bandits, wild beasts and raiding Northmen stand between you and the stones — and a Witch Spirit guards the herb.' },
       { speaker: 'Warning', text: 'Her stun spell freezes you in place. Dodge it.' },
     ],
@@ -158,7 +158,7 @@ export const MISSIONS: MissionMeta[] = [
     briefing: [
       { text: 'Servants and the walking dead fill the fortress. In the dungeon, your friend waits — eyes glowing with a sickly light.' },
       { speaker: 'White Knight', text: 'Forgive me, friend. I must strike you to free you.' },
-      { speaker: 'Tag Team', text: 'Against the Witch you fight two-against-one. If she stuns your fighter, your partner tags in. Press E to tag manually.' },
+      { speaker: 'Tag Team', text: 'Green Chestnut fights beside you against your bewitched friend — press E to swap. Against the Witch, Brown Feather herself joins you: if the Witch stuns your fighter, your partner tags in.' },
     ],
     outro: [{ text: 'The curse breaks. The Evil Witch’s power gutters out, and the fortress falls silent.' }],
   },
@@ -175,21 +175,21 @@ export const MISSIONS: MissionMeta[] = [
   },
   {
     id: 'm12', number: 12, title: 'Mercenary Battle', engine: 'open-field', engineLabel: 'Open Field Battle',
-    synopsis: 'Fight as a Rogue Paladin for a neighbouring kingdom.',
+    synopsis: 'As Green Chestnut, lead an orange-bannered host for a neighbouring kingdom.',
     objective: 'Win the battle: defeat or rout every enemy commander.',
     environments: ['Mercenary Field'], illustration: art('m12'),
     briefing: [
-      { text: 'Under a borrowed banner and a plain grey helm, you take service with a neighbouring kingdom as a Rogue Paladin.' },
-      { text: 'Two Saracen leaders command the opposing host. Lead your companies and break them.' },
+      { text: 'Under a borrowed orange banner, Green Chestnut takes service with a neighbouring kingdom.' },
+      { text: 'A purple-clad host led by Count Mauvert, Baron Violane and the Amethyst Duke holds the field. Lead your companies and break them.' },
     ],
     outro: [
-      { text: 'The field is won. That night, the enemy leader comes to your tent under a flag of truce.' },
-      { speaker: 'Saracen Leader', text: 'The Emperor seeks a champion. Wear his colours in the arena — and you will learn who truly pays the Black Knight.' },
+      { text: 'The field is won. That night, the Amethyst Duke comes to your tent under a flag of truce.' },
+      { speaker: 'The Amethyst Duke', text: 'The Emperor seeks a champion. Wear his colours in the arena — and you will learn who truly pays the Black Knight.' },
     ],
   },
   {
     id: 'm13', number: 13, title: "Emperor's Champion", engine: 'duel', engineLabel: 'Duel · 2 rounds',
-    synopsis: 'Disguised as the Emperor, face the White Knight himself.',
+    synopsis: 'Disguised as the Emperor, face the White Knight herself.',
     objective: 'Round 1 mounted, round 2 on foot.',
     environments: ['Imperial Arena'], illustration: art('m13'),
     briefing: [
@@ -200,12 +200,12 @@ export const MISSIONS: MissionMeta[] = [
   },
   {
     id: 'm14', number: 14, title: 'The White Knight', engine: 'quest', engineLabel: 'Quest',
-    synopsis: 'Escort Green Chestnut across the Balkans to the Duke’s court.',
-    objective: 'Clear three stages. Keep Green Chestnut alive.',
+    synopsis: 'Ride with Green Chestnut across the Balkans to the Duke’s court.',
+    objective: 'Clear three stages. Play as either hero — E swaps; if one falls, the other fights on.',
     environments: ['Balkan Forest', 'Valachia Mountains', 'German Fields'], illustration: art('m14'),
     briefing: [
       { text: 'The Duke has agreed to receive Green Chestnut at court. The journey is long: bandits, wolves and Balkan soldiers prowl every road.' },
-      { speaker: 'Escort', text: 'Green Chestnut travels with you. If he falls, the mission fails.' },
+      { speaker: 'Together', text: 'Green Chestnut travels with you. Press E to swap between the White Knight and Green Chestnut. If one falls, the other fights on until the wave is cleared.' },
     ],
     outro: [{ text: 'At the Duke’s court, Green Chestnut is accepted with honour. A wedding is planned for the spring.' }],
   },

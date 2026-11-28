@@ -1,4 +1,10 @@
 import type { LeaderboardScope, LeaderboardSort, LeaderboardWindow } from '@/api/types';
+import type { GameMode } from '@/content/ids';
+
+export const LeaderboardModeOptions: { id: GameMode; label: string }[] = [
+  { id: 'story', label: 'Story' },
+  { id: 'unlimited', label: 'Unlimited' },
+];
 
 export const LeaderboardScopeOptions: { id: LeaderboardScope; label: string }[] = [
   { id: 'global', label: 'Global' },

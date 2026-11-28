@@ -29,6 +29,11 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
     config: {
       env: 'forest', ground: 'grass', width: 160, music: 'battle', ambience: 'amb-battle',
       player: { character: 'white-knight', title: 'White Knight' },
+      // Client feedback 2026-11-28: kingdom in blue and green, the Black Knight's host in red and green.
+      armies: {
+        ally: { primary: '#3f6aa8', secondary: '#4f8a3c', cloth: '#3f6aa8' },
+        enemy: { primary: '#8e2b2b', secondary: '#3f6b35', cloth: '#8e2b2b' },
+      },
       playerSquads: [
         { name: 'Shield Wall', look: 'infantry', count: 8 },
         { name: 'Pikemen', look: 'spearman', count: 6 },
@@ -176,27 +181,29 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
     engine: 'quest',
     config: {
       playable: 'mysterious-knight', music: 'sea',
+      // Client feedback 2026-11-28: the voyage home is a sea voyage — every stage is on the deck of
+      // the company's ship, with pirate boarders, enemy ships, waves and storms.
       slides: [
         {
-          kind: 'ground', title: 'The Tower Coast', env: 'tower-coast', ground: 'sand', length: 70, ambience: 'amb-sea',
-          waves: [{ count: W1, enemies: [{ look: 'ship-archer', weight: 1 }, { look: 'infantry', weight: 1 }], maxAlive: 3 }],
-          hazards: [{ kind: 'wind-gusts', every: 10, power: 12, variant: 'wind' }],
+          kind: 'ground', title: 'Casting Off', env: 'open-sea', ground: 'wood', length: 70, ambience: 'amb-sea',
+          waves: [{ count: W1, enemies: [{ look: 'pirate', weight: 2 }, { look: 'ship-archer', weight: 1 }], maxAlive: 3 }],
+          hazards: [{ kind: 'ships', count: 1 }, { kind: 'wind-gusts', every: 10, power: 12, variant: 'wave' }],
         },
         {
-          kind: 'ground', title: 'The Open Sea', env: 'open-sea', ground: 'wood', fog: 'storm', length: 85, ambience: 'amb-storm',
+          kind: 'ground', title: 'Boarders in the Storm', env: 'open-sea', ground: 'wood', fog: 'storm', length: 85, ambience: 'amb-storm',
           waves: [
-            { count: 4, enemies: [{ look: 'ship-archer', weight: 1 }], maxAlive: 3 },
-            { count: W2 - 4, enemies: [{ look: 'ship-archer', weight: 2 }, { look: 'infantry', weight: 1 }], maxAlive: 4 },
+            { count: 4, enemies: [{ look: 'pirate', weight: 2 }, { look: 'ship-archer', weight: 1 }], maxAlive: 3 },
+            { count: W2 - 4, enemies: [{ look: 'pirate', weight: 2 }, { look: 'ship-archer', weight: 1 }], maxAlive: 4 },
           ],
           hazards: [{ kind: 'ships', count: 2 }, { kind: 'wind-gusts', every: 8, power: 15, variant: 'wave' }, { kind: 'storms', every: 7 }],
         },
         {
-          kind: 'ground', title: 'The European Coast', env: 'european-coast', ground: 'sand', length: 80, ambience: 'amb-sea',
+          kind: 'ground', title: 'Running for the Coast', env: 'open-sea', ground: 'wood', length: 80, ambience: 'amb-sea',
           waves: [
-            { count: 7, enemies: [{ look: 'ship-archer', weight: 2 }, { look: 'infantry', weight: 1 }], maxAlive: 4 },
-            { count: W3 - 7, enemies: [{ look: 'ship-archer', weight: 2 }, { look: 'infantry', weight: 2 }], maxAlive: 5 },
+            { count: 7, enemies: [{ look: 'pirate', weight: 2 }, { look: 'ship-archer', weight: 1 }], maxAlive: 4 },
+            { count: W3 - 7, enemies: [{ look: 'pirate', weight: 3 }, { look: 'ship-archer', weight: 2 }], maxAlive: 5 },
           ],
-          hazards: [{ kind: 'ships', count: 1 }, { kind: 'wind-gusts', every: 9, power: 13, variant: 'wind' }, { kind: 'storms', every: 9 }],
+          hazards: [{ kind: 'ships', count: 2 }, { kind: 'projectiles', every: 7, projectile: 'fortress-shot', origin: 'right' }, { kind: 'wind-gusts', every: 9, power: 13, variant: 'wave' }, { kind: 'storms', every: 10 }],
         },
         {
           kind: 'boss', title: 'Duel on the Shore',
@@ -298,7 +305,8 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
           arena: { env: 'fortress-dungeon', ground: 'stone', fog: 'dark', width: 26, music: 'boss' },
           duel: {
             opponent: { ref: 'bewitched-ally', name: 'Brown Feather (Bewitched)', isBoss: true },
-            rounds: [{ label: 'Break the curse', mount: 'none', helmets: true, endsWhen: { type: 'ko' } }],
+            rounds: [{ label: 'Break the curse — E swaps to Green Chestnut', mount: 'none', helmets: true, endsWhen: { type: 'ko' } }],
+            tagTeam: { partner: 'green-chestnut' },
             intro: { speaker: 'Brown Feather', text: '…kill… the knight…' },
           },
         },
@@ -348,7 +356,12 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
     engine: 'open-field',
     config: {
       env: 'mercenary-field', ground: 'grass', width: 180, music: 'battle', ambience: 'amb-battle',
-      player: { character: 'rogue-paladin', title: 'Rogue Paladin' },
+      player: { character: 'green-chestnut', title: 'Green Chestnut' },
+      // Client feedback 2026-11-28: your army orange, the enemy purple (European, not Saracen).
+      armies: {
+        ally: { primary: '#c56a2d', secondary: '#f0e2c8', cloth: '#c56a2d' },
+        enemy: { primary: '#5b2a7a', secondary: '#c0b8cc', cloth: '#5b2a7a' },
+      },
       playerSquads: [
         { name: 'Mercenary Foot', look: 'infantry', count: 9 },
         { name: 'Halberdiers', look: 'spearman', count: 7 },
@@ -356,9 +369,9 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
         { name: 'Free Lances', look: 'cavalry', count: 5 },
       ],
       enemyCommanders: [
-        { name: 'The Crimson Emir', character: 'saracen-leader-1', position: 0.74, squads: [{ name: 'Guard', look: 'infantry', count: 12 }, { name: 'Riders', look: 'cavalry', count: 6 }] },
-        { name: 'The Indigo Vizier', character: 'saracen-leader-2', position: 0.86, squads: [{ name: 'Spears', look: 'spearman', count: 10 }, { name: 'Archers', look: 'archer', count: 8 }] },
-        { name: 'The Desert Hawk', character: 'saracen-leader-1', position: 0.96, squads: [{ name: 'Lancers', look: 'cavalry', count: 6 }, { name: 'Swords', look: 'infantry', count: 8 }] },
+        { name: 'Count Mauvert', character: 'purple-commander', position: 0.74, squads: [{ name: 'Guard', look: 'infantry', count: 12 }, { name: 'Riders', look: 'cavalry', count: 6 }] },
+        { name: 'Baron Violane', character: 'purple-commander', position: 0.86, squads: [{ name: 'Spears', look: 'spearman', count: 10 }, { name: 'Archers', look: 'archer', count: 8 }] },
+        { name: 'The Amethyst Duke', character: 'purple-lord', position: 0.96, squads: [{ name: 'Lancers', look: 'cavalry', count: 6 }, { name: 'Swords', look: 'infantry', count: 8 }] },
       ],
     },
   },
@@ -379,7 +392,8 @@ export const MISSION_CONFIGS: Record<Exclude<MissionId, 'm07'>, MissionConfig> =
     engine: 'quest',
     config: {
       playable: 'white-knight', music: 'battle',
-      escort: { character: 'green-chestnut', name: 'Green Chestnut' },
+      // Client feedback 2026-11-28: play either hero (E swaps); one falling no longer ends the mission.
+      partner: { character: 'green-chestnut', name: 'Green Chestnut' },
       slides: [
         {
           kind: 'ground', title: 'The Balkan Forest', env: 'balkan-forest', ground: 'dirt', length: 75, ambience: 'amb-forest',

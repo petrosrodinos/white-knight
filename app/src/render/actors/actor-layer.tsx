@@ -6,7 +6,7 @@ import type { Fighter, ModelId } from '@/core/sim/types';
 import type { World } from '@/core/sim/world';
 import { InstancedModel } from '@/render/models/instanced-model';
 import { loadModel, type BakedModel } from '@/render/models/model-library';
-import { creaturePose, humanoidPose, humanoidMask, mountPose, resolveClip } from './pose';
+import { creaturePose, humanoidPose, humanoidMask, griffonPose, mountPose, resolveClip } from './pose';
 
 const MODEL_IDS = ['humanoid', 'horse', 'hippogryph', 'troll', 'wolf', 'boar', 'bird', 'haunted-tree'] as const;
 type LoadedId = (typeof MODEL_IDS)[number];
@@ -112,12 +112,14 @@ export function ActorLayer({ world }: Props) {
       const visible = humanoidMask(models.humanoid, skin, f.helmet);
       const pose = humanoidPose(f, now);
       if (f.mounted) {
-        const mountId: LoadedId = f.mounted === 'horse' ? 'horse' : 'hippogryph';
+        // Pink Paladin rides a griffon wherever others ride a horse (client feedback 2026-11-28).
+        const griffon = f.mounted === 'horse' && loadoutFor(skin).steed === 'griffon';
+        const mountId: LoadedId = f.mounted === 'horse' && !griffon ? 'horse' : 'hippogryph';
         const mount = renderers.solid[mountId];
-        const mp = mountPose(f, now);
+        const mp = griffon ? griffonPose(f, now) : mountPose(f, now);
         rootFor(f, tmp.root, 1, z);
         if (mount) {
-          mount.add({ root: tmp.root, clip: mp.clip, time: mp.time, loop: mp.loop, visible: null, palette: f.mounted === 'horse' ? horsePalette(skin) : CREATURE_PALETTES.hippogryph, flash: flash * 0.5, fade });
+          mount.add({ root: tmp.root, clip: mp.clip, time: mp.time, loop: mp.loop, visible: null, palette: griffon ? CREATURE_PALETTES.griffon : f.mounted === 'horse' ? horsePalette(skin) : CREATURE_PALETTES.hippogryph, flash: flash * 0.5, fade });
           if (!mount.anchor('Saddle', mp.clip, mp.time, mp.loop, tmp.saddle)) tmp.saddle.copy(FALLBACK_SADDLE);
         } else tmp.saddle.copy(FALLBACK_SADDLE);
         tmp.rider.multiplyMatrices(tmp.root, tmp.saddle);

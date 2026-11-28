@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { ScreenShell } from '@/components/layout/screen-shell';
 import { Button, IconChevronLeft, IconChevronRight, IconRefresh, LeaderboardTable, Panel, Select, TabPanel, Tabs } from '@/ui';
 import type { LeaderboardQuery, LeaderboardScope, LeaderboardSort, LeaderboardWindow } from '@/api/types';
-import type { MissionId } from '@/content/ids';
+import type { GameMode, MissionId } from '@/content/ids';
 import { MISSIONS } from '@/missions/catalog';
 import { useLeaderboard } from '@/features/leaderboard/hooks/use-leaderboard';
-import { LeaderboardScopeOptions, LeaderboardSortOptions, LeaderboardWindowOptions } from '@/config/constants/dropdowns/leaderboard/leaderboard-filter.options';
+import { LeaderboardModeOptions, LeaderboardScopeOptions, LeaderboardSortOptions, LeaderboardWindowOptions } from '@/config/constants/dropdowns/leaderboard/leaderboard-filter.options';
 import { errorMessage } from '@/api/errors';
 import { Paths } from '@/routes/paths';
 import { toRoman } from '@/lib/format';
@@ -15,6 +15,7 @@ const MISSION_OPTIONS = MISSIONS.filter((m) => !m.isTraining).map((m) => ({ valu
 
 /** Global and per-mission leaderboards with time windows, sort (mission scope) and pagination. */
 export default function LeaderboardPage() {
+  const [mode, setMode] = useState<GameMode>('story');
   const [scope, setScope] = useState<LeaderboardScope>('global');
   const [win, setWin] = useState<LeaderboardWindow>('all');
   const [missionId, setMissionId] = useState<MissionId>('m01');
@@ -22,6 +23,7 @@ export default function LeaderboardPage() {
   const [page, setPage] = useState(1);
 
   const query: LeaderboardQuery = {
+    mode,
     scope,
     missionId: scope === 'mission' ? missionId : undefined,
     window: win,
@@ -40,6 +42,9 @@ export default function LeaderboardPage() {
   return (
     <ScreenShell title="Leaderboard" eyebrow="Hall of Champions" backTo={Paths.menu} backLabel="Menu" width="lg">
       <Panel padding="md" className="!px-3 sm:!px-5">
+        <div className="mb-4">
+          <Tabs idBase="lb-mode" label="Game mode" size="sm" items={LeaderboardModeOptions} value={mode} onChange={resetPage(setMode)} />
+        </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Tabs idBase="lb-scope" label="Leaderboard scope" items={LeaderboardScopeOptions} value={scope} onChange={resetPage(setScope)} />
           <Tabs idBase="lb-window" label="Time window" size="sm" items={LeaderboardWindowOptions} value={win} onChange={resetPage(setWin)} />
@@ -62,7 +67,7 @@ export default function LeaderboardPage() {
             </div>
           ) : (
             <LeaderboardTable
-              caption={scope === 'global' ? 'Global leaderboard' : `Leaderboard for mission ${missionId}`}
+              caption={`${mode === 'unlimited' ? 'Unlimited' : 'Story'} · ${scope === 'global' ? 'Global leaderboard' : `Leaderboard for mission ${missionId}`}`}
               rows={data?.data ?? []}
               me={data?.me}
               loading={isPending}

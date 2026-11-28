@@ -19,8 +19,18 @@ describe('evaluateDeviceSupport', () => {
     expect(evaluateDeviceSupport(1024, 1366, true, true).status).toBe('ok');
   });
 
-  it('blocks tiny viewports and missing WebGL2', () => {
-    expect(evaluateDeviceSupport(500, 300, true, false)).toMatchObject({ status: 'unsupported', reasons: ['viewport'] });
+  it('phones in landscape with browser toolbars still play (innerHeight below 320)', () => {
+    // iPhone SE / 14 / Pixel landscape with the address bar showing.
+    expect(evaluateDeviceSupport(568, 270, true, true)).toMatchObject({ status: 'ok', supported: true });
+    expect(evaluateDeviceSupport(750, 300, true, true)).toMatchObject({ status: 'ok', supported: true });
+    expect(evaluateDeviceSupport(780, 310, true, true)).toMatchObject({ status: 'ok', supported: true });
+    expect(evaluateDeviceSupport(400, 250, true, true).supported).toBe(true);
+  });
+
+  it('blocks tiny desktop windows and missing WebGL2', () => {
+    expect(evaluateDeviceSupport(470, 250, true, false)).toMatchObject({ status: 'unsupported', reasons: ['viewport'] });
+    expect(evaluateDeviceSupport(568, 300, true, false).status).toBe('ok');
+    expect(evaluateDeviceSupport(844, 390, false, true)).toMatchObject({ status: 'unsupported', reasons: ['webgl2'] });
     expect(evaluateDeviceSupport(1920, 1080, false, false)).toMatchObject({ status: 'unsupported', supported: false, reasons: ['webgl2'] });
   });
 });

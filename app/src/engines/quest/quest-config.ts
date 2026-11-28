@@ -4,7 +4,7 @@ import { ArenaSchema, DuelConfigBaseSchema, DuelConfigSchema, FighterRefSchema }
 
 export const EnemyLookSchema = z.enum([
   'infantry', 'spearman', 'archer', 'cavalry', 'bandit', 'viking', 'balkan-soldier', 'wolf', 'boar',
-  'ghost', 'zombie', 'servant', 'ship-archer', 'city-archer',
+  'ghost', 'zombie', 'servant', 'ship-archer', 'city-archer', 'pirate',
 ]);
 
 export const WaveSchema = z.object({
@@ -70,6 +70,11 @@ export const QuestConfigSchema = z
     mount: z.enum(['none', 'hippogryph']).default('none'),
     allies: z.array(FighterRefSchema).max(2).default([]),
     escort: z.object({ character: FighterRefSchema, name: z.string() }).optional(),
+    /**
+     * Second playable hero: E swaps control, the other follows on AI. A fallen hero is out until the
+     * wave or stage is cleared; a life is only lost when both are down (client feedback 2026-11-28).
+     */
+    partner: z.object({ character: FighterRefSchema, name: z.string() }).optional(),
     slides: z.array(SlideSchema).min(1).max(8),
     music: z.string().default('battle'),
   })
@@ -90,6 +95,8 @@ export const QuestConfigSchema = z
       ctx.addIssue({ code: 'custom', message: 'Flight quests must end the flight with a landing zone', path: ['slides'] });
     }
     if (cfg.escort && cfg.mount === 'hippogryph') ctx.addIssue({ code: 'custom', message: 'Escorts are not supported in flight', path: ['escort'] });
+    if (cfg.partner && cfg.mount === 'hippogryph') ctx.addIssue({ code: 'custom', message: 'Partners are not supported in flight', path: ['partner'] });
+    if (cfg.partner && cfg.escort) ctx.addIssue({ code: 'custom', message: 'Use either an escort or a partner, not both', path: ['partner'] });
   });
 
 export type QuestConfig = z.infer<typeof QuestConfigSchema>;

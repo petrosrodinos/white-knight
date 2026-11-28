@@ -182,6 +182,7 @@ exports.Prisma.ScoreEntryScalarFieldEnum = {
   duration_ms: 'duration_ms',
   rank: 'rank',
   difficulty: 'difficulty',
+  mode: 'mode',
   created_at: 'created_at'
 };
 
@@ -198,6 +199,7 @@ exports.Prisma.GameRunScalarFieldEnum = {
   user_id: 'user_id',
   mission_id: 'mission_id',
   status: 'status',
+  mode: 'mode',
   started_at: 'started_at',
   completed_at: 'completed_at'
 };
@@ -281,6 +283,11 @@ exports.MissionRank = exports.$Enums.MissionRank = {
   B: 'B',
   C: 'C',
   D: 'D'
+};
+
+exports.GameMode = exports.$Enums.GameMode = {
+  story: 'story',
+  unlimited: 'unlimited'
 };
 
 exports.GameRunStatus = exports.$Enums.GameRunStatus = {

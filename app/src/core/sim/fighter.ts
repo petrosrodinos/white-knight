@@ -212,6 +212,7 @@ function startAttack(world: World, f: Fighter, kind: AttackAction) {
       f.meleeKind = 'light';
       f.meleeDamage = f.stats.lightDamage;
   }
+  if (kind !== 'bash') f.meleeDamage *= f.stats.damageMult * (f.mounted ? f.stats.mountedDamageMult : 1);
   if (kind === 'jumpAttack' || kind === 'plunge' || kind === 'bash' || kind === 'lunge' || kind === 'finisher') {
     world.emit({ type: 'special', x: f.x, y: f.y + 1.2, move: kind, isPlayer: f.isPlayer });
   }

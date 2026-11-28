@@ -7,18 +7,22 @@ export type MissionId = (typeof MISSION_IDS)[number];
 export const CHARACTER_IDS = [
   'white-knight', 'bronze-knight', 'mysterious-knight', 'green-chestnut', 'black-knight',
   'saracen-leader-1', 'saracen-leader-2', 'pink-paladin', 'red-paladin', 'blue-paladin',
-  'deer-paladin', 'orange-paladin', 'yellow-paladin', 'emperor-knight',
+  'deer-paladin', 'orange-paladin', 'yellow-paladin', 'emperor-knight', 'emperor-leo', 'bulgar-prince',
+  'byzantine-general', 'charlemagne',
 ] as const;
+
+/** Owned by every account from the start (must match the API STARTER_CHARACTER_IDS). */
+export const STARTER_CHARACTER_IDS: readonly CharacterId[] = ['white-knight', 'green-chestnut', 'orange-paladin', 'yellow-paladin'];
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
 /** Story-only skins that are not part of the selectable roster. */
-export const STORY_SKIN_IDS = ['enemy-commander', 'rogue-paladin', 'emperor-disguise', 'bewitched-ally'] as const;
+export const STORY_SKIN_IDS = ['enemy-commander', 'rogue-paladin', 'emperor-disguise', 'bewitched-ally', 'purple-commander', 'purple-lord'] as const;
 export type StorySkinId = (typeof STORY_SKIN_IDS)[number];
 export type FighterSkinId = CharacterId | StorySkinId;
 
 export const ENEMY_TYPES = [
   'infantry', 'spearman', 'archer', 'cavalry', 'bandit', 'viking', 'balkan-soldier',
-  'wolf', 'boar', 'ghost', 'zombie', 'servant', 'commander', 'boss',
+  'wolf', 'boar', 'ghost', 'zombie', 'servant', 'pirate', 'commander', 'boss',
 ] as const;
 export type EnemyType = (typeof ENEMY_TYPES)[number];
 
@@ -36,3 +40,16 @@ export type GroundMaterial = (typeof GROUND_MATERIALS)[number];
 
 export type EngineKind = 'open-field' | 'quest' | 'duel';
 export type Difficulty = 'squire' | 'knight' | 'champion';
+
+/** Difficulty levels were removed (client feedback 2026-11-28): every run uses this balance. */
+export const FIXED_DIFFICULTY: Difficulty = 'knight';
+
+/** Story: campaign with a growing lives pool. Unlimited: any stage, 3 lives, its own leaderboard. */
+export type GameMode = 'story' | 'unlimited';
+
+/** Lives a run starts with — must match the API `startLivesFor`. */
+export function startLivesFor(id: MissionId, mode: GameMode): number {
+  if (mode === 'unlimited' || id === 'm07') return 3;
+  const storyIndex = MISSION_IDS.filter((m) => m !== 'm07').indexOf(id);
+  return 5 + Math.max(0, storyIndex);
+}

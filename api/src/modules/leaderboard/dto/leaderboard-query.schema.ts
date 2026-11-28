@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MISSION_IDS } from '@/shared/constants/game.constants';
+import { GAME_MODES, MISSION_IDS } from '@/shared/constants/game.constants';
 
 const positiveInt = (fallback: number, max?: number) =>
   z
@@ -13,6 +13,8 @@ const positiveInt = (fallback: number, max?: number) =>
 export const LeaderboardQuerySchema = z
   .object({
     scope: z.enum(['global', 'mission']).default('global'),
+    /** Story and Unlimited scores are ranked on separate boards. */
+    mode: z.enum(GAME_MODES).default('story'),
     missionId: z.enum(MISSION_IDS).optional(),
     window: z.enum(['all', 'monthly', 'weekly']).default('all'),
     sort: z.enum(['points', 'time']).default('points'),

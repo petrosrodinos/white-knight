@@ -38,6 +38,11 @@ enum MissionRank {
   D
 }
 
+enum GameMode {
+  story
+  unlimited
+}
+
 enum GameRunStatus {
   started
   completed
@@ -135,6 +140,7 @@ model ScoreEntry {
   duration_ms Int
   rank        MissionRank
   difficulty  Difficulty
+  mode        GameMode    @default(story)
   created_at  DateTime    @default(now())
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -142,6 +148,7 @@ model ScoreEntry {
   @@index([created_at])
   @@index([mission_id, created_at])
   @@index([user_id, mission_id])
+  @@index([mode, mission_id, created_at])
   @@map("score_entries")
 }
 
@@ -163,6 +170,7 @@ model GameRun {
   user_id      String
   mission_id   String
   status       GameRunStatus @default(started)
+  mode         GameMode      @default(story)
   started_at   DateTime      @default(now())
   completed_at DateTime?
 

@@ -99,7 +99,7 @@ interface ProgressResponse {
 | Method & path | Body | Response |
 |---|---|---|
 | `GET /progress` | – | `ProgressResponse` |
-| `POST /progress/mission-start` | `{ missionId }` | `201 { runId, runToken, startedAt }` — 403 if mission locked. Auto-saves: `currentMissionId = missionId`, status `in_progress` if not completed. |
+| `POST /progress/mission-start` | `{ missionId, mode? }` (`mode` defaults to `story`) | `201 { runId, runToken, startedAt, mode, startLives }` — story: 403 if mission locked; auto-saves `currentMissionId = missionId`, status `in_progress` if not completed. Unlimited: never locked, no auto-save. |
 | `POST /progress/mission-complete` | `MissionResultDto` | `MissionCompleteResponse` |
 
 ```ts
@@ -114,8 +114,8 @@ interface MissionResultDto {
   dodges: number;
   noHitRounds: number;
   healthRemainingPct: number;   // 0..1
-  livesRemaining: number;
-  difficulty: 'squire' | 'knight' | 'champion';
+  livesRemaining: number;       // must be <= the run's startLives; scored as lives kept (3 − lost) × 200
+  difficulty: 'squire' | 'knight' | 'champion';  // ignored (always ×1); clients send 'knight'
   trainingCharacterId?: CharacterId; // m07 only
 }
 
@@ -142,7 +142,7 @@ After a victory the save's `currentMissionId` becomes `highestUnlockedMissionId`
 
 ### 2.4 Leaderboard (`/api/leaderboard`)
 
-`GET /leaderboard?scope=global|mission&missionId=m03&window=all|monthly|weekly&sort=points|time&page=1&limit=20` (public, cached 30 s)
+`GET /leaderboard?mode=story|unlimited&scope=global|mission&missionId=m03&window=all|monthly|weekly&sort=points|time&page=1&limit=20` (public, cached 30 s)
 
 ```ts
 interface LeaderboardResponse {
@@ -175,16 +175,21 @@ Verification and reset emails via the existing Resend integration. Links: `${APP
 type CharacterId =
   | 'white-knight' | 'bronze-knight' | 'mysterious-knight' | 'green-chestnut' | 'black-knight'
   | 'saracen-leader-1' | 'saracen-leader-2' | 'pink-paladin' | 'red-paladin' | 'blue-paladin'
-  | 'deer-paladin' | 'orange-paladin' | 'yellow-paladin' | 'emperor-knight';
+  | 'deer-paladin' | 'orange-paladin' | 'yellow-paladin' | 'emperor-knight' | 'emperor-leo'
+  | 'bulgar-prince' | 'byzantine-general' | 'charlemagne';
 
 type EnemyType =
   | 'infantry' | 'spearman' | 'archer' | 'cavalry' | 'bandit' | 'viking' | 'balkan-soldier'
-  | 'wolf' | 'boar' | 'ghost' | 'zombie' | 'servant' | 'commander' | 'boss';
+  | 'wolf' | 'boar' | 'ghost' | 'zombie' | 'servant' | 'pirate' | 'commander' | 'boss';
+
+type GameMode = 'story' | 'unlimited';
 ```
+
+Game modes: **story** — linear campaign; a run starts with `5 + (story stages before this one)` lives (m07 excluded, so m01 = 5, m02 = 6 … m15 = 18). Each stage starts fresh, so a defeat retries the stage with the same pool. **unlimited** — any stage, 3 lives, never changes campaign progress or unlocks, ranked on its own leaderboard. Training Grounds always has 3. Implemented by `startLivesFor` (API `game.constants.ts`, client `content/ids.ts`). Difficulty levels were removed: clients send `knight` and every multiplier is 1.
 
 Mission engines: m01 open-field, m02 duel, m03 quest+boss, m04 quest+boss, m05 quest+boss, m06 quest+duel, m07 duel (training), m08 quest+boss, m09 quest (flight), m10 quest+2 bosses, m11 quest (flight)+boss, m12 open-field, m13 duel, m14 quest, m15 duel.
 
-Character unlocks on first completion: m03 → black-knight, m04 → mysterious-knight & bronze-knight, m06 → blue-paladin, deer-paladin, pink-paladin, red-paladin, orange-paladin, yellow-paladin, m11 → green-chestnut, m12 → saracen-leader-1, saracen-leader-2. `white-knight` unlocked at registration. `emperor-knight` unlocks when `totalPoints >= 60000` (config `EMPEROR_KNIGHT_POINTS_THRESHOLD`).
+Character unlocks on first completion (story mode only): m03 → black-knight, m04 → mysterious-knight & bronze-knight, m06 → blue-paladin, deer-paladin, red-paladin, m11 → bulgar-prince, m12 → byzantine-general & pink-paladin, m13 → emperor-leo, m15 → charlemagne, saracen-leader-1, saracen-leader-2. `white-knight`, `green-chestnut`, `orange-paladin`, `yellow-paladin` unlocked at registration (save v2 migration grants them, and the new mission unlocks, to existing accounts). `emperor-knight` unlocks when `totalPoints >= 60000` (config `EMPEROR_KNIGHT_POINTS_THRESHOLD`).
 
 ---
 
@@ -210,7 +215,8 @@ Mesh-object naming (the client toggles groups by prefix):
 | Base (always visible) | `Base_*` — pelvis, torso, head, upper arms, forearms, hands, thighs, shins, feet (`Base_Head`, `Base_Torso`, …) |
 | Armor | `Armor_Plate_*`, `Armor_Mail_*`, `Armor_Leather_*`, `Armor_Robe_*`, `Armor_Rags_*`, `Armor_Fur_*` |
 | Helm | `Helm_Great`, `Helm_Nasal`, `Helm_Horned`, `Helm_Turban`, `Helm_Spiked`, `Helm_Crown`, `Helm_Hood`, `Helm_WizardHat`, `Helm_WitchHat`, `Helm_Viking` |
-| Hair (shown when helm hidden) | `Hair_Short`, `Hair_Long`, `Hair_Beard` |
+| Hair (shown when helm hidden) | `Hair_Short`, `Hair_Long`, `Hair_Beard`; female-only `Hair_Flowing` (helm off) and `Hair_Tail` (streams from under a helm) |
+| Female body | `Base_Head_Female`, `Base_Torso_Female`, `Armor_Plate_Chest_Female` — replace the same-named male part when a loadout sets `body: 'female'` |
 | Crest | `Crest_Plume`, `Crest_Feather`, `Crest_Antlers` |
 | Back | `Back_Cape` |
 | Tabard | `Tabard_Front` |

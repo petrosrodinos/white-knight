@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScreenShell } from '@/components/layout/screen-shell';
 import { ArtImage, Button, IconBoot, IconHorse, IconLock, IconPlay, LoadingScreen, Panel, cn, uiSound } from '@/ui';
-import { CHARACTER_IDS, type CharacterId } from '@/content/ids';
+import { CHARACTER_IDS, STARTER_CHARACTER_IDS, type CharacterId } from '@/content/ids';
 import { CHARACTERS } from '@/content/characters';
 import { MISSIONS_BY_ID } from '@/missions/catalog';
 import { useProgress } from '@/features/progress/hooks/use-progress';
@@ -18,7 +18,7 @@ export default function TrainingPage() {
   const mission = MISSIONS_BY_ID.m07;
 
   const unlocked = useMemo(() => {
-    const set = new Set<CharacterId>(['white-knight', ...(me?.unlockedCharacters ?? []), ...(progress?.unlockedCharacters ?? [])]);
+    const set = new Set<CharacterId>([...STARTER_CHARACTER_IDS, ...(me?.unlockedCharacters ?? []), ...(progress?.unlockedCharacters ?? [])]);
     return CHARACTER_IDS.filter((id) => set.has(id));
   }, [me, progress]);
 

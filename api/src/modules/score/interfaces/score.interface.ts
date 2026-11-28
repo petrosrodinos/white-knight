@@ -21,6 +21,12 @@ export interface MissionResultInput {
   trainingCharacterId?: CharacterId;
 }
 
+/** Server-derived facts about a run that the client cannot set. */
+export interface RunContext {
+  /** Lives the run started with (from mission + mode). */
+  startLives: number;
+}
+
 export interface ScoreBreakdownItem {
   key: string;
   label: string;

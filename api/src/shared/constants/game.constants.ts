@@ -37,10 +37,20 @@ export const CHARACTER_IDS = [
   'orange-paladin',
   'yellow-paladin',
   'emperor-knight',
+  'emperor-leo',
+  'bulgar-prince',
+  'byzantine-general',
+  'charlemagne',
 ] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
-export const STARTER_CHARACTER_ID: CharacterId = 'white-knight';
+/** Fighters every account owns from registration (client feedback 2026-11-28). */
+export const STARTER_CHARACTER_IDS: readonly CharacterId[] = [
+  'white-knight',
+  'green-chestnut',
+  'orange-paladin',
+  'yellow-paladin',
+];
 export const EMPEROR_KNIGHT_CHARACTER_ID: CharacterId = 'emperor-knight';
 
 export const ENEMY_TYPES = [
@@ -56,6 +66,7 @@ export const ENEMY_TYPES = [
   'ghost',
   'zombie',
   'servant',
+  'pirate',
   'commander',
   'boss',
 ] as const;
@@ -63,6 +74,30 @@ export type EnemyType = (typeof ENEMY_TYPES)[number];
 
 export const DIFFICULTIES = ['squire', 'knight', 'champion'] as const;
 export type DifficultyId = (typeof DIFFICULTIES)[number];
+
+/** Story: campaign with a growing lives pool. Unlimited: any stage, 3 lives, separate leaderboard. */
+export const GAME_MODES = ['story', 'unlimited'] as const;
+export type GameModeId = (typeof GAME_MODES)[number];
+
+export const STORY_START_LIVES = 5;
+export const UNLIMITED_LIVES = 3;
+
+/**
+ * Lives a run starts with. Story: 5, +1 for every story stage before this one (Training Grounds is
+ * optional and does not count). Each stage starts with a fresh pool, so a defeat retries the stage
+ * with the same lives. Unlimited and Training Grounds: 3.
+ */
+export const startLivesFor = (
+  missionId: MissionId,
+  mode: GameModeId,
+): number => {
+  if (mode === 'unlimited' || missionId === TRAINING_GROUNDS_MISSION_ID)
+    return UNLIMITED_LIVES;
+  const storyIndex = MISSION_IDS.filter(
+    (id) => id !== TRAINING_GROUNDS_MISSION_ID,
+  ).indexOf(missionId);
+  return STORY_START_LIVES + Math.max(0, storyIndex);
+};
 
 export const MISSION_RANKS = ['S', 'A', 'B', 'C', 'D'] as const;
 export type MissionRankId = (typeof MISSION_RANKS)[number];

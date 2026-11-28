@@ -870,6 +870,84 @@ def offhand_parts():
 _RIG = None
 
 
+# =============================================================================================
+# FEMALE BODY VARIANT (client feedback 2026-11-28: female White Knight / Bronze Knight)
+# Parts named `<male part>_Female` replace that male part when a loadout sets body 'female'
+# (client: render/actors/pose.ts). `Hair_Flowing` / `Hair_Tail` are female-only hair groups.
+# =============================================================================================
+
+def female_parts():
+    parts = []
+
+    # Torso: narrower waist and shoulders, softer bust under the cloth.
+    zs = [1.20, 1.27, 1.35, 1.42, 1.47, 1.51, 1.545]
+    rx = [0.128, 0.138, 0.158, 0.165, 0.15, 0.125, 0.065]
+    rxb = [0.125, 0.132, 0.142, 0.145, 0.138, 0.115, 0.065]
+    ry = [0.158, 0.18, 0.215, 0.238, 0.235, 0.185, 0.075]
+    torso = loft(zs, [S(a, c, 2.5, rxb=b) for a, b, c in zip(rx, rxb, ry)], seg=14, mat="Cloth")
+    for s in (1, -1):
+        torso.add(superquad(0.055, 0.062, 0.058, 2.2, 2.2, seg=12, rings=6, mat="Cloth").move(0.125, s * 0.07, 1.395))
+    parts.append(("Base_Torso_Female", torso, "J_Chest", None))
+
+    # Head: smaller skull, narrow chin, small nose, fine brows and lashes.
+    head = Geo()
+    head.add(cylinder(0.052, 0.16, seg=10, mat="Skin").move(0.0, 0, 1.47))
+    head.add(superquad(0.106, 0.096, 0.13, 2.2, 2.2, seg=16, rings=10, rxb=0.114, rzb=0.118, mat="Skin").move(0.012, 0, 1.668))
+    head.add(superquad(0.055, 0.058, 0.044, 2.1, 2.1, seg=12, rings=6, mat="Skin").move(0.058, 0, 1.592))
+    head.add(superquad(0.018, 0.013, 0.024, 2.0, 2.0, seg=8, rings=5, mat="Skin").rotate(-15, "Y").move(0.116, 0, 1.636))
+    for s in (1, -1):
+        head.add(superquad(0.02, 0.01, 0.03, 2.0, 2.0, seg=8, rings=5, mat="Skin").move(0.0, s * 0.1, 1.662))
+        head.add(superquad(0.015, 0.015, 0.015, 2.0, 2.0, seg=8, rings=4, mat="DarkMetal").move(0.1, s * 0.037, 1.69))
+        head.add(rounded_box(0.006, 0.026, 0.005, 3.0, seg=6, rings=3, mat="DarkMetal").rotate(s * -12, "X").move(0.11, s * 0.045, 1.702))
+        head.add(rounded_box(0.012, 0.042, 0.007, 3.0, seg=8, rings=4, mat="Hair").rotate(s * 14, "X").move(0.108, s * 0.042, 1.716))
+    parts.append(("Base_Head_Female", head, "J_Head", None))
+
+    # Breastplate shaped for a woman: tapered waist, two shallow cups and a central keel.
+    def scaled(values, k):
+        return [v * k for v in values]
+    chest = loft(CHEST_Z, [S(a, c, 2.4, rxb=b) for a, b, c in zip(scaled(CHEST_RX, 0.9), scaled(CHEST_RXB, 0.92),
+                                                                   [0.17, 0.188, 0.22, 0.248, 0.262, 0.26, 0.21, 0.105])],
+                 seg=16, mat="Metal")
+    for s in (1, -1):
+        chest.add(superquad(0.07, 0.078, 0.07, 2.2, 2.2, seg=14, rings=8, rxb=0.02, mat="Metal").move(0.15, s * 0.078, 1.385))
+    chest.add(sweep([(0.2, 0, 1.22), (0.212, 0, 1.31), (0.21, 0, 1.37)], [S(0.01, 0.01, 2.0)] * 3, seg=6,
+                    normal_hint=(1, 0, 0), mat="Metal"))
+    chest.add(loft([1.16, 1.19], [S(0.152, 0.176, 2.4, rxb=0.148)] * 2, seg=16, mat="Secondary"))
+    chest.add(loft([1.49, 1.53, 1.585], [S(0.105, 0.12, 2.2), S(0.086, 0.088, 2.0), S(0.076, 0.076, 2.0)], seg=14, mat="Metal"))
+    chest.add(loft([1.485, 1.50], [S(0.14, 0.235, 2.4, rxb=0.132)] * 2, seg=16, mat="Secondary"))
+    parts.append(("Armor_Plate_Chest_Female", chest, "J_Chest", None))
+
+    # Long flowing hair with a fringe (helm off).
+    cap = superquad(0.12, 0.11, 0.142, 2.2, 2.2, seg=18, rings=10, rxb=0.13, rzb=0.11, mat="Hair").move(0.006, 0, 1.674)
+
+    def fringe(v):
+        if v.x > 0.03 and v.z < 1.725:
+            c = Vector((0.0, 0.0, 1.66))
+            return c + (v - c) * 0.84
+        return v
+    cap.deform(fringe)
+    hair = cap.copy()
+    # back sheet falling past the shoulder blades, lying over a cape, gently waved
+    back = loft([1.72, 1.62, 1.50, 1.38, 1.26, 1.15],
+                [S(0.05, 0.11, 2.2, rxb=0.05), S(0.045, 0.13, 2.2, rxb=0.045), S(0.04, 0.14, 2.2, rxb=0.04),
+                 S(0.035, 0.135, 2.2, rxb=0.035), S(0.03, 0.12, 2.2, rxb=0.03), S(0.0, 0.07, 2.0, rxb=0.01)],
+                seg=14, centers=[(-0.06, 0), (-0.13, 0), (-0.2, 0), (-0.235, 0), (-0.25, 0), (-0.255, 0)], mat="Hair")
+    back.deform(lambda v: Vector((v.x + 0.01 * math.sin(v.y * 40.0), v.y, v.z)))
+    hair.add(back)
+    for s in (1, -1):
+        # locks framing the face, falling in front of the shoulders
+        hair.add(sweep([(0.03, s * 0.105, 1.70), (0.03, s * 0.12, 1.60), (0.0, s * 0.13, 1.50), (-0.02, s * 0.125, 1.40)],
+                       [S(0.03, 0.022), S(0.03, 0.024), S(0.026, 0.02), S(0.0, 0.0)], seg=8, normal_hint=(1, 0, 0), mat="Hair"))
+    parts.append(("Hair_Flowing", hair, "J_Head", None))
+
+    # Long tail that streams from beneath a closed helm (helm on).
+    tail = sweep([(-0.12, 0, 1.6), (-0.2, 0, 1.5), (-0.24, 0, 1.38), (-0.255, 0, 1.26), (-0.255, 0, 1.15), (-0.245, 0, 1.07)],
+                 [S(0.035, 0.065), S(0.035, 0.075), S(0.034, 0.075), S(0.03, 0.065), S(0.022, 0.05), S(0.0, 0.0)], seg=10,
+                 normal_hint=(0, 1, 0), mat="Hair")
+    parts.append(("Hair_Tail", tail, "J_Head", None))
+    return parts
+
+
 def set_rig(rig):
     global _RIG
     _RIG = rig
@@ -884,4 +962,4 @@ def _hand_center_in_pose(side, p):
 
 def all_parts():
     return (base_parts() + plate_parts() + mail_parts() + leather_parts() + robe_parts() + rags_parts() + fur_parts()
-            + helm_parts() + hair_parts() + crest_parts() + cape_parts() + tabard_parts() + weapon_parts() + offhand_parts())
+            + helm_parts() + hair_parts() + female_parts() + crest_parts() + cape_parts() + tabard_parts() + weapon_parts() + offhand_parts())

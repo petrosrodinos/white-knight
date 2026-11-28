@@ -26,6 +26,7 @@ HUMANOID_NODES = (
     + ["Base_%s_%s" % (p, s) for p in ("UpperArm", "Forearm", "Hand", "Thigh", "Shin", "Foot") for s in "LR"]
     + ["Helm_Great", "Helm_Nasal", "Helm_Horned", "Helm_Turban", "Helm_Spiked", "Helm_Crown", "Helm_Hood",
        "Helm_WizardHat", "Helm_WitchHat", "Helm_Viking", "Hair_Short", "Hair_Long", "Hair_Beard",
+       "Hair_Flowing", "Hair_Tail", "Base_Head_Female", "Base_Torso_Female", "Armor_Plate_Chest_Female",
        "Crest_Plume", "Crest_Feather", "Crest_Antlers", "Back_Cape", "Tabard_Front",
        "Weapon_Sword", "Weapon_Scimitar", "Weapon_Spear", "Weapon_Axe", "Weapon_Club", "Weapon_Dagger", "Weapon_Staff",
        "Shield_Kite", "Shield_Round", "Shield_Heater", "Shield_Buckler", "Offhand_Bow",

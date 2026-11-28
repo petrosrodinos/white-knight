@@ -5,7 +5,7 @@ import { DuelEngine } from './duel-engine';
 import type { DuelConfigInput } from './duel-config';
 
 const DT = 1 / 60;
-const init = { difficulty: 'knight' as const, seed: 3, missionLabel: 'test', playerName: 'P' };
+const init = { difficulty: 'knight' as const, seed: 3, missionLabel: 'test', playerName: 'P', startLives: 1 };
 
 function m02(): DuelEngine {
   const cfg = MISSION_CONFIGS.m02;

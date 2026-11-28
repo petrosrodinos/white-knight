@@ -1,7 +1,7 @@
-import { LIVES, segmentsFor } from '@/core/combat/combat-config';
+import { REACTION, segmentsFor } from '@/core/combat/combat-config';
 import type { CameraHint, ControlHint, EngineStatus, GameEngine, HudBar, HudSnapshot, RunOutcome, SceneState } from '@/core/engine/engine-types';
 import { readPlayerIntent } from '@/core/engine/player-controller';
-import { isAlive } from '@/core/sim/fighter';
+import { isAlive, setAction } from '@/core/sim/fighter';
 import { emptyIntent, type AttackAction, type Fighter, type GameEvent } from '@/core/sim/types';
 import { World } from '@/core/sim/world';
 import type { Difficulty, EngineKind } from '@/content/ids';
@@ -12,6 +12,8 @@ export interface EngineInit {
   seed: number;
   missionLabel: string;
   playerName: string;
+  /** Lives this run starts with (story pool or 3; see startLivesFor). */
+  startLives: number;
 }
 
 /** Shared plumbing for the three engines: world, banners, default ranged release, HUD helpers. */
@@ -23,8 +25,8 @@ export abstract class EngineBase implements GameEngine {
   private bannerSeq = 0;
   private bannerT = 0;
   protected elapsed = 0;
-  protected lives: number = LIVES.duel;
-  protected maxLives: number = LIVES.duel;
+  protected lives: number;
+  protected maxLives: number;
   protected failReason: string | undefined;
   protected readonly init: EngineInit;
   /** Events produced during the last step (engines inspect them for rules). */
@@ -33,6 +35,8 @@ export abstract class EngineBase implements GameEngine {
 
   constructor(init: EngineInit) {
     this.init = init;
+    this.lives = Math.max(1, init.startLives);
+    this.maxLives = this.lives;
     this.world = new World(init.seed, init.difficulty);
     this.world.onRelease = (f, kind) => this.defaultRelease(f, kind);
   }
@@ -63,6 +67,32 @@ export abstract class EngineBase implements GameEngine {
     }
     p.intent = readPlayerIntent(this.world, p);
     return { interact: p.intent.interact };
+  }
+
+  /**
+   * Spend one life after the player falls. Returns true when a life was left to continue with
+   * (the caller then revives / restarts), false when the run is lost.
+   */
+  protected spendLife(): boolean {
+    this.lives = Math.max(0, this.lives - 1);
+    this.world.stats.livesLost++;
+    if (this.lives > 0) this.banner('You rise again', `${this.lives} ${this.lives === 1 ? 'life' : 'lives'} left`);
+    return this.lives > 0;
+  }
+
+  /** Bring a fallen fighter back on its feet at full health with brief invulnerability. */
+  protected revive(f: Fighter, x: number) {
+    f.hp = f.maxHp;
+    f.removed = false;
+    f.fade = 1;
+    f.deathT = 0;
+    f.x = x;
+    f.y = 0;
+    f.vx = 0;
+    f.vy = 0;
+    f.invulnT = REACTION.spawnInvulnerability + 0.5;
+    setAction(f, 'rise', 0.6);
+    this.world.emit({ type: 'heal', x: f.x, amount: f.maxHp });
   }
 
   /** Engines implement their rules around this. */

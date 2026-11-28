@@ -45,32 +45,59 @@ describe('computeScore', () => {
     expect(result.breakdown.find((b) => b.key === 'bosses')?.points).toBe(1000);
   });
 
-  it('applies difficulty multipliers (squire 0.6, champion 1.5) and clamps to maxScore', () => {
+  it('ignores difficulty (levels removed) and clamps to maxScore', () => {
     const squire = computeScore(m02, duelVictory({ difficulty: 'squire' }), {
       firstClear: false,
     });
-    expect(squire.score).toBe(2370);
-    expect(squire.rank).toBe('B');
-
     const champion = computeScore(
       m02,
       duelVictory({ difficulty: 'champion' }),
       { firstClear: false },
     );
-    expect(champion.score).toBe(m02.maxScore);
-    expect(sum(champion.breakdown)).toBe(m02.maxScore);
+    expect(squire.score).toBe(3950);
+    expect(champion.score).toBe(3950);
     expect(
-      champion.breakdown.find((b) => b.key === 'cap')?.points,
-    ).toBeLessThan(0);
+      squire.breakdown.find((b) => b.key === 'difficulty'),
+    ).toBeUndefined();
+
+    const huge = computeScore(
+      m02,
+      duelVictory({ noHitRounds: 2, perfectBlocks: 40, dodges: 60 }),
+      { firstClear: true },
+    );
+    expect(huge.score).toBe(m02.maxScore);
+    expect(sum(huge.breakdown)).toBe(m02.maxScore);
+    expect(huge.breakdown.find((b) => b.key === 'cap')?.points).toBeLessThan(0);
+  });
+
+  it('scores lives kept against the server-known starting pool', () => {
+    const story = computeScore(
+      m02,
+      duelVictory({ livesRemaining: 6 }),
+      { firstClear: false },
+      SCORING_CONFIG,
+      { startLives: 6 },
+    );
+    expect(story.breakdown.find((b) => b.key === 'lives')?.points).toBe(600);
+    const lostTwo = computeScore(
+      m02,
+      duelVictory({ livesRemaining: 4 }),
+      { firstClear: false },
+      SCORING_CONFIG,
+      { startLives: 6 },
+    );
+    expect(lostTwo.breakdown.find((b) => b.key === 'lives')?.points).toBe(200);
+    expect(
+      checkPlausibility(m02, duelVictory({ livesRemaining: 7 }), 200_000, {
+        startLives: 6,
+      }).join(),
+    ).toContain('livesRemaining');
   });
 
   it('adds the first-clear bonus without affecting the rank', () => {
-    const base = computeScore(m02, duelVictory({ difficulty: 'squire' }), {
-      firstClear: false,
-    });
-    const first = computeScore(m02, duelVictory({ difficulty: 'squire' }), {
-      firstClear: true,
-    });
+    const slow = duelVictory({ durationMs: 400_000 });
+    const base = computeScore(m02, slow, { firstClear: false });
+    const first = computeScore(m02, slow, { firstClear: true });
     expect(first.score).toBe(base.score + SCORING_CONFIG.firstClearBonus);
     expect(first.rank).toBe(base.rank);
   });

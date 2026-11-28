@@ -7,7 +7,7 @@ import { Paths } from '@/routes/paths';
 const REASON_TEXT = {
   viewport: (s: DeviceSupport) =>
     `Your screen is ${s.viewport.width}×${s.viewport.height}. The battlefield needs at least ${MIN_GAME_VIEWPORT.width}×${MIN_GAME_VIEWPORT.height} in landscape — enlarge the window or use a larger device.`,
-  webgl2: () => 'Your browser has WebGL 2 disabled or unavailable. Update your browser or enable hardware acceleration.',
+  webgl2: () => 'Your browser has WebGL 2 disabled or unavailable. Update your browser (on iPhone/iPad: iOS 15 or newer) or turn on hardware acceleration in its settings.',
 } as const;
 
 /** Explains why the game cannot run here. Rendered by the play-route guard and at /unsupported. */

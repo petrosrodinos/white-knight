@@ -99,17 +99,11 @@ export const MISSIONS_CATALOG: Record<MissionId, MissionCatalogEntry> = {
     bossCount: 1,
     parTimeMs: 9 * MIN,
     minDurationMs: 60 * S,
-    maxKillsPerType: { archer: 80, infantry: 60 },
+    maxKillsPerType: { archer: 80, infantry: 60, pirate: 80 },
     maxNoHitRounds: 5,
     maxScore: 7000,
-    unlocksCharacters: [
-      'blue-paladin',
-      'deer-paladin',
-      'pink-paladin',
-      'red-paladin',
-      'orange-paladin',
-      'yellow-paladin',
-    ],
+    // Unlocked when Training Grounds opens, so skipping the optional m07 never locks them out.
+    unlocksCharacters: ['blue-paladin', 'deer-paladin', 'red-paladin'],
   },
   m07: {
     id: 'm07',
@@ -164,7 +158,7 @@ export const MISSIONS_CATALOG: Record<MissionId, MissionCatalogEntry> = {
     maxKillsPerType: { archer: 60 },
     maxNoHitRounds: 4,
     maxScore: 8000,
-    unlocksCharacters: ['green-chestnut'],
+    unlocksCharacters: ['bulgar-prince'],
   },
   m12: {
     id: 'm12',
@@ -181,7 +175,7 @@ export const MISSIONS_CATALOG: Record<MissionId, MissionCatalogEntry> = {
     },
     maxNoHitRounds: 1,
     maxScore: 9000,
-    unlocksCharacters: ['saracen-leader-1', 'saracen-leader-2'],
+    unlocksCharacters: ['byzantine-general', 'pink-paladin'],
   },
   m13: {
     id: 'm13',
@@ -192,7 +186,7 @@ export const MISSIONS_CATALOG: Record<MissionId, MissionCatalogEntry> = {
     maxKillsPerType: {},
     maxNoHitRounds: 2,
     maxScore: 4000,
-    unlocksCharacters: [],
+    unlocksCharacters: ['emperor-leo'],
   },
   m14: {
     id: 'm14',
@@ -220,7 +214,7 @@ export const MISSIONS_CATALOG: Record<MissionId, MissionCatalogEntry> = {
     maxKillsPerType: {},
     maxNoHitRounds: 3,
     maxScore: 6000,
-    unlocksCharacters: [],
+    unlocksCharacters: ['charlemagne', 'saracen-leader-1', 'saracen-leader-2'],
   },
 };
 

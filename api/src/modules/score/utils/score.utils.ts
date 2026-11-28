@@ -2,11 +2,13 @@ import {
   ENEMY_TYPES,
   EnemyType,
   MissionRankId,
+  UNLIMITED_LIVES,
 } from '@/shared/constants/game.constants';
 import type { MissionCatalogEntry } from '@/modules/progress/config/missions.catalog';
 import { SCORING_CONFIG, ScoringConfig } from '../config/scoring.config';
 import {
   MissionResultInput,
+  RunContext,
   ScoreBreakdownItem,
   ScoreResult,
 } from '../interfaces/score.interface';
@@ -24,6 +26,7 @@ const ENEMY_LABELS: Record<EnemyType, string> = {
   ghost: 'Ghosts',
   zombie: 'Zombies',
   servant: 'Servants',
+  pirate: 'Pirates',
   commander: 'Commanders',
   boss: 'Bosses',
 };
@@ -39,6 +42,7 @@ export function checkPlausibility(
   mission: MissionCatalogEntry,
   result: MissionResultInput,
   serverElapsedMs: number,
+  run: RunContext = { startLives: UNLIMITED_LIVES },
   config: ScoringConfig = SCORING_CONFIG,
 ): string[] {
   const p = config.plausibility;
@@ -121,7 +125,7 @@ export function checkPlausibility(
 
   if (
     !isNonNegativeInt(result.livesRemaining) ||
-    result.livesRemaining > p.maxLives
+    result.livesRemaining > run.startLives
   ) {
     violations.push(`livesRemaining=${result.livesRemaining} out of range`);
   }
@@ -170,6 +174,7 @@ export function computeScore(
   result: MissionResultInput,
   options: { firstClear: boolean },
   config: ScoringConfig = SCORING_CONFIG,
+  run: RunContext = { startLives: UNLIMITED_LIVES },
 ): ScoreResult {
   const items: ScoreBreakdownItem[] = [];
   const add = (key: string, label: string, points: number) => {
@@ -219,8 +224,13 @@ export function computeScore(
       config.health.maxBonus,
   );
 
-  const lives = Math.min(result.livesRemaining, config.lives.maxCounted);
-  add('lives', `Lives remaining ×${lives}`, lives * config.lives.pointsPerLife);
+  const livesLost = Math.max(0, run.startLives - result.livesRemaining);
+  const kept = Math.max(0, config.lives.maxCounted - livesLost);
+  add(
+    'lives',
+    livesLost === 0 ? 'No lives lost' : `Lives lost ×${livesLost}`,
+    kept * config.lives.pointsPerLife,
+  );
 
   const base = items.reduce((sum, item) => sum + item.points, 0);
   const multiplier = config.difficultyMultiplier[result.difficulty];

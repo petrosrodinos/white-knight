@@ -23,6 +23,7 @@ export const SCORING_CONFIG = {
     ghost: 25,
     zombie: 15,
     servant: 10,
+    pirate: 25,
     commander: 300,
     boss: 0, // bosses are scored through `bossesDefeated` (below), never twice
   } satisfies Record<EnemyType, number>,
@@ -40,12 +41,18 @@ export const SCORING_CONFIG = {
   /** `healthRemainingPct` (0..1) × maxBonus. */
   health: { maxBonus: 500 },
 
+  /**
+   * Scored on lives *kept*: (maxCounted − livesLost) × pointsPerLife, where livesLost is measured
+   * against the server-known starting pool. Story and Unlimited start with different pools, so
+   * counting remaining lives would reward Story players for free.
+   */
   lives: { pointsPerLife: 200, maxCounted: 3 },
 
+  /** Difficulty levels were removed (client feedback 2026-11-28); kept at 1 for old clients. */
   difficultyMultiplier: {
-    squire: 0.6,
+    squire: 1.0,
     knight: 1.0,
-    champion: 1.5,
+    champion: 1.0,
   } satisfies Record<DifficultyId, number>,
 
   /** Added once, the first time a mission is completed (not multiplied, not part of the rank). */
@@ -63,7 +70,6 @@ export const SCORING_CONFIG = {
     maxDodgesPerMinute: 60,
     /** Lower bound used for the per-minute caps on very short runs. */
     minRateAllowance: 5,
-    maxLives: 9,
     maxDamageTaken: 100_000,
   },
 } as const;

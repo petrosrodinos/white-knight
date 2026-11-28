@@ -19,9 +19,11 @@ import { ScoreService } from '@/modules/score/score.service';
 import { ErrorMessages } from '@/shared/config/error-codes';
 import {
   CharacterId,
+  GameModeId,
   EMPEROR_KNIGHT_CHARACTER_ID,
   isMissionId,
   MissionId,
+  startLivesFor,
   TRAINING_GROUNDS_MISSION_ID,
   UNLOCK_SOURCES,
 } from '@/shared/constants/game.constants';
@@ -73,7 +75,16 @@ export class ProgressService {
   async startMission(
     userId: string,
     missionId: MissionId,
+    mode: GameModeId = 'story',
   ): Promise<MissionStartResponse> {
+    // Unlimited: every stage is open and runs never touch campaign progress.
+    if (mode === 'unlimited') {
+      const run = await this.prisma.gameRun.create({
+        data: { user_id: userId, mission_id: missionId, mode },
+      });
+      return this.issueRunToken(userId, run, missionId, mode);
+    }
+
     let row = await this.prisma.missionProgress.findUnique({
       where: { user_id_mission_id: { user_id: userId, mission_id: missionId } },
     });
@@ -93,7 +104,7 @@ export class ProgressService {
     // Auto-save on start: Continue target + in_progress status (unless already completed).
     const run = await this.prisma.$transaction(async (tx) => {
       const created = await tx.gameRun.create({
-        data: { user_id: userId, mission_id: missionId },
+        data: { user_id: userId, mission_id: missionId, mode },
       });
       if (row.status !== 'completed') {
         await tx.missionProgress.update({
@@ -108,18 +119,34 @@ export class ProgressService {
       return created;
     });
 
+    return this.issueRunToken(userId, run, missionId, mode);
+  }
+
+  private async issueRunToken(
+    userId: string,
+    run: { id: string; started_at: Date },
+    missionId: MissionId,
+    mode: GameModeId,
+  ): Promise<MissionStartResponse> {
     const payload: RunTokenPayload = {
       sub: userId,
       rid: run.id,
       mid: missionId,
       typ: 'run',
+      mod: mode,
     };
     const runToken = await this.jwt.signAsync(payload, {
       secret: this.runTokenSecret,
       expiresIn: Math.floor(RUN_TOKEN_TTL_MS / 1000),
     });
 
-    return { runId: run.id, runToken, startedAt: run.started_at.toISOString() };
+    return {
+      runId: run.id,
+      runToken,
+      startedAt: run.started_at.toISOString(),
+      mode,
+      startLives: startLivesFor(missionId, mode),
+    };
   }
 
   async completeMission(
@@ -156,6 +183,8 @@ export class ProgressService {
     const missionId = run.mission_id as MissionId;
     const mission = getMission(missionId);
     const serverElapsedMs = Date.now() - run.started_at.getTime();
+    const mode: GameModeId = run.mode;
+    const runContext = { startLives: startLivesFor(missionId, mode) };
 
     try {
       this.scoreService.assertPlausible(
@@ -163,6 +192,7 @@ export class ProgressService {
         mission,
         dto,
         serverElapsedMs,
+        runContext,
       );
       if (
         dto.outcome === 'victory' &&
@@ -192,7 +222,15 @@ export class ProgressService {
     }
 
     if (dto.outcome === 'defeat') return this.recordDefeat(userId, run.id);
-    return this.recordVictory(userId, run.id, missionId, dto);
+    if (mode === 'unlimited')
+      return this.recordUnlimitedVictory(
+        userId,
+        run.id,
+        missionId,
+        dto,
+        runContext,
+      );
+    return this.recordVictory(userId, run.id, missionId, dto, runContext);
   }
 
   private async recordDefeat(
@@ -235,6 +273,7 @@ export class ProgressService {
     runId: string,
     missionId: MissionId,
     dto: MissionResultDto,
+    runContext: { startLives: number },
   ): Promise<MissionCompleteResponse> {
     const mission = getMission(missionId);
 
@@ -261,7 +300,12 @@ export class ProgressService {
       if (!row) throw new NotFoundException('Mission progress not found');
 
       const firstClear = row.completions === 0;
-      const result = this.scoreService.score(mission, dto, firstClear);
+      const result = this.scoreService.score(
+        mission,
+        dto,
+        firstClear,
+        runContext,
+      );
       const personalBest = result.score > row.best_score;
 
       await tx.missionProgress.update({
@@ -289,6 +333,7 @@ export class ProgressService {
           duration_ms: dto.durationMs,
           rank: result.rank,
           difficulty: dto.difficulty,
+          mode: 'story',
         },
       });
 
@@ -376,6 +421,78 @@ export class ProgressService {
         newlyUnlockedMissionId: toUnlock,
         newlyUnlockedCharacters: sortCharacterIds(newCharacters),
         personalBest,
+        progress: await this.buildProgress(tx, userId),
+      } satisfies MissionCompleteResponse;
+    });
+
+    await this.leaderboardService.invalidate();
+    return response;
+  }
+
+  /**
+   * Unlimited victory: a score entry on the Unlimited board plus XP. Campaign progress, mission
+   * unlocks, character unlocks and story best scores are left untouched.
+   */
+  private async recordUnlimitedVictory(
+    userId: string,
+    runId: string,
+    missionId: MissionId,
+    dto: MissionResultDto,
+    runContext: { startLives: number },
+  ): Promise<MissionCompleteResponse> {
+    const mission = getMission(missionId);
+
+    const response = await this.prisma.$transaction(async (tx) => {
+      const claimed = await this.closeRun(tx, runId, GameRunStatus.completed);
+      if (!claimed)
+        this.reject(
+          userId,
+          runId,
+          'concurrent resubmission',
+          ErrorMessages.Progress.RUN_ALREADY_COMPLETED,
+        );
+
+      const [profile, best] = await Promise.all([
+        tx.profile.findUniqueOrThrow({ where: { user_id: userId } }),
+        tx.scoreEntry.aggregate({
+          where: { user_id: userId, mission_id: missionId, mode: 'unlimited' },
+          _max: { score: true },
+        }),
+      ]);
+      const result = this.scoreService.score(mission, dto, false, runContext);
+      const previousBest = best._max.score ?? 0;
+
+      await tx.scoreEntry.create({
+        data: {
+          user_id: userId,
+          mission_id: missionId,
+          run_id: runId,
+          score: result.score,
+          duration_ms: dto.durationMs,
+          rank: result.rank,
+          difficulty: dto.difficulty,
+          mode: 'unlimited',
+        },
+      });
+
+      const xp = profile.xp + result.score;
+      const info = levelInfo(xp);
+      const updatedProfile = await tx.profile.update({
+        where: { user_id: userId },
+        data: { xp, level: info.level, title: info.title },
+      });
+
+      return {
+        accepted: true,
+        score: result.score,
+        rank: result.rank,
+        breakdown: result.breakdown,
+        xpGained: result.score,
+        profile: toProfileView(updatedProfile),
+        levelUp: info.level > profile.level,
+        newlyUnlockedMissionId: null,
+        newlyUnlockedCharacters: [],
+        personalBest: result.score > previousBest,
         progress: await this.buildProgress(tx, userId),
       } satisfies MissionCompleteResponse;
     });

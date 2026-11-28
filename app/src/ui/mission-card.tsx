@@ -41,6 +41,8 @@ export interface MissionCardProps {
   bestRank?: Rank | null;
   /** Marks the Continue target. */
   isCurrent?: boolean;
+  /** Small caption with the lives this mission starts with (e.g. "7 lives"). */
+  livesLabel?: string;
   onOpen?: () => void;
   /** Called when a locked card is clicked (shows its info instead of opening it). */
   onLockedOpen?: () => void;
@@ -51,7 +53,7 @@ export interface MissionCardProps {
  * Campaign mission tile with illustration, numeral, engine label and best result.
  * Locked missions explain how to unlock and, when `onLockedOpen` is given, open an info modal on click.
  */
-export function MissionCard({ mission, status, bestScore = 0, bestTimeMs = null, bestRank = null, isCurrent, onOpen, onLockedOpen, className }: MissionCardProps) {
+export function MissionCard({ mission, status, bestScore = 0, bestTimeMs = null, bestRank = null, isCurrent, livesLabel, onOpen, onLockedOpen, className }: MissionCardProps) {
   const locked = status === 'locked';
   const completed = status === 'completed';
   const lockHint = mission.number > 1 ? `Complete Mission ${mission.number - 1} to unlock` : 'Locked';
@@ -108,7 +110,10 @@ export function MissionCard({ mission, status, bestScore = 0, bestTimeMs = null,
             </span>
           </span>
         )}
-        <p className="absolute bottom-2 left-3 right-3 font-heading text-[0.7rem] font-bold uppercase tracking-[0.14em] text-fg-muted">{mission.engineLabel}</p>
+        <p className="absolute bottom-2 left-3 right-3 flex justify-between gap-2 font-heading text-[0.7rem] font-bold uppercase tracking-[0.14em] text-fg-muted">
+          <span>{mission.engineLabel}</span>
+          {livesLabel && !locked && <span className="text-parchment-100">{livesLabel}</span>}
+        </p>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 px-3.5 pb-3.5 pt-2.5">
         <h3 className={cn('font-heading text-[1.02rem] font-bold leading-tight', locked ? 'text-fg-subtle' : 'text-parchment-50')}>{mission.title}</h3>

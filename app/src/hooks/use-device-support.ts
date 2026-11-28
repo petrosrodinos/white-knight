@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Minimum playable viewport, orientation-agnostic: the long side must be ≥ 568 and the short side ≥ 320
- * (a small phone in landscape). Menus work at any size.
+ * Minimum playable viewport for mouse/keyboard devices, orientation-agnostic. Touch devices are never
+ * blocked by size: a phone held in landscape loses ~60–100 px of height to the browser's address and
+ * tab bars (innerHeight ≈ 270–330 on most phones), which used to fail a 320 px check and showed
+ * "This device cannot take the field" right after rotating (client feedback 2026-11-28).
  */
-export const MIN_GAME_VIEWPORT = { width: 568, height: 320 } as const;
+export const MIN_GAME_VIEWPORT = { width: 480, height: 260 } as const;
 
 /** Below this width a portrait viewport is asked to rotate to landscape. */
 export const ROTATE_BELOW_WIDTH = 900;
@@ -57,11 +59,30 @@ export function evaluateDeviceSupport(width: number, height: number, webgl2: boo
   const reasons: UnsupportedReason[] = [];
   const long = Math.max(width, height);
   const short = Math.min(width, height);
-  if (long < MIN_GAME_VIEWPORT.width || short < MIN_GAME_VIEWPORT.height) reasons.push('viewport');
+  if (!isTouch && (long < MIN_GAME_VIEWPORT.width || short < MIN_GAME_VIEWPORT.height)) reasons.push('viewport');
   if (!webgl2) reasons.push('webgl2');
   const rotate = reasons.length === 0 && width < ROTATE_BELOW_WIDTH && height > width;
   const status: DeviceStatus = reasons.length ? 'unsupported' : rotate ? 'rotate' : 'ok';
   return { status, supported: status !== 'unsupported', rotate, reasons, viewport: { width, height }, webgl2, isTouch };
+}
+
+/**
+ * Fullscreen + landscape lock for touch play. Must run inside a user gesture; every step is optional
+ * (iOS Safari has no Fullscreen API on iPhone and no orientation lock), so failures are ignored.
+ */
+export async function enterImmersivePlay(): Promise<void> {
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+  } catch {
+    /* not supported / denied */
+  }
+  try {
+    const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+    await orientation.lock?.('landscape');
+  } catch {
+    /* not supported / denied */
+  }
 }
 
 let snapshot: DeviceSupport | null = null;
@@ -94,8 +115,8 @@ function subscribe(cb: () => void) {
 }
 
 /**
- * Live device capability check for the game route. Touch devices and tablets are supported;
- * only a missing WebGL2 or a viewport below 568×320 blocks play. Portrait on small screens
+ * Live device capability check for the game route. Touch devices and tablets are always supported
+ * (only a missing WebGL2 blocks them); desktop windows below 480×260 are asked to enlarge. Portrait on small screens
  * yields `status: 'rotate'`. Re-evaluates on resize / orientation change.
  */
 export function useDeviceSupport(): DeviceSupport {

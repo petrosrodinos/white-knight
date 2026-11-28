@@ -332,8 +332,8 @@ const BRK = 'the Bronze Knight "Brown Feather", a knight in bronze-brown plate a
 const GC = 'Green Chestnut, a Saracen lieutenant in a green robe over chainmail with a chestnut-brown turban, round shield and scimitar';
 
 const PORTRAITS = {
-  'white-knight': 'A heroic knight in gleaming white-silver plate armour, closed great helm with a narrow eye slit and a tall white plume, pale blue tabard with a gold cross on the chest, gold trim.',
-  'bronze-knight': 'The Bronze Knight "Brown Feather": a knight in bronze-brown plate armour, an open nasal helm showing a determined bearded face, one tall brown feather rising from the helm, tan leather straps.',
+  'white-knight': 'A heroic woman knight in gleaming white-silver plate armour shaped for a woman, helm held under her arm, long flowing golden-blond hair, determined face, pale blue tabard with a gold cross on the chest, gold trim, white cape.',
+  'bronze-knight': 'The Bronze Knight "Brown Feather": a woman knight in bronze-brown plate armour shaped for a woman, an open nasal helm with one tall brown feather, long flowing red hair streaming out beneath it, freckled determined face, tan leather straps.',
   'mysterious-knight': 'The Mysterious Knight: dark violet-grey plate armour, a deep dark hood drawn over a closed great helm, faint glowing arcane violet accents in the eye slit and armour seams, mysterious and calm.',
   'green-chestnut': 'Green Chestnut, a Saracen lieutenant: a bearded warrior with a chestnut-brown turban, olive-green robe over chainmail, a round shield edge visible at the shoulder, confident expression.',
   'black-knight': 'The Black Knight, the villain: black plate armour with oxblood-red trim, a black horned great helm with a narrow menacing eye slit, dark and imposing.',
@@ -342,10 +342,14 @@ const PORTRAITS = {
   'pink-paladin': 'A tournament paladin in polished steel plate armour, closed great helm with a plume, dusty rose tabard with cream trim.',
   'red-paladin': 'A tournament paladin in polished steel plate armour, closed great helm with a plume, brick red tabard with straw-gold trim.',
   'blue-paladin': 'Oliver the Blue Paladin: polished steel plate armour, closed great helm with a plume, steel blue tabard with silver trim.',
-  'deer-paladin': 'Renault the Deer Paladin: polished steel plate armour, closed great helm crowned with a pair of deer antlers, tan-brown tabard with dark brown trim.',
+  'deer-paladin': 'Renault the Deer Paladin: polished steel plate armour, closed great helm crowned with a pair of deer antlers, light spring-green tabard with pale cream trim.',
   'orange-paladin': 'A tournament paladin in polished steel plate armour, closed great helm with a plume, burnt orange tabard with dark charcoal trim.',
   'yellow-paladin': 'A tournament paladin in polished steel plate armour, closed great helm with a plume, ochre yellow tabard with dark brown trim.',
   'emperor-knight': 'The Emperor Knight: ornate gold-plated armour with deep imperial purple cloth, a great helm encircled by a golden crown with a plume, a purple cape with gold embroidery, majestic.',
+  charlemagne: 'Emperor Charlemagne, King of the Franks: an old warrior-emperor with a long white beard and a golden crown, gilded plate armour over royal blue cloth with gold fleurs, a blue cape, kite shield, commanding gaze.',
+  'emperor-leo': 'Emperor Leo of the Eastern Empire: a bearded Byzantine emperor in gilded lamellar and plate armour, Tyrian-purple cloak with gold borders, a jewelled golden crown with hanging pearls, round shield, on a warhorse.',
+  'bulgar-prince': 'The Bulgar Prince: a young steppe prince with long dark hair and beard, spiked conical helm with fur trim, mail shirt under a red and black fur-lined coat, a heavy war axe and round shield.',
+  'byzantine-general': 'The Byzantine General (Strategos): a veteran commander in gilded scale and plate armour, crimson cloak and plumed nasal helm, dark beard, a long spear and a round shield painted crimson and gold.',
 };
 const portraitAssets = Object.entries(PORTRAITS).map(([id, desc]) => ({
   id: `portraits/${id}`, outPath: `portraits/${id}.webp`, style: 'portrait',

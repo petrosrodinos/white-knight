@@ -2,6 +2,7 @@ import { api } from '@/api/client';
 import type { LeaderboardQuery, LeaderboardResponse } from '@/api/types';
 
 const toParams = (q: LeaderboardQuery) => ({
+  mode: q.mode,
   scope: q.scope,
   missionId: q.scope === 'mission' ? q.missionId : undefined,
   window: q.window,

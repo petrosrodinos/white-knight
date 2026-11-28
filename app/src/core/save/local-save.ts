@@ -1,5 +1,5 @@
 import type { MissionProgressEntry, ProgressResponse, Rank } from '@/api/types';
-import { MISSION_IDS, type CharacterId, type MissionId } from '@/content/ids';
+import { MISSION_IDS, STARTER_CHARACTER_IDS, type CharacterId, type MissionId } from '@/content/ids';
 
 /**
  * Versioned local cache of the last `ProgressResponse` (spec §19, P8-07 client side).
@@ -60,7 +60,7 @@ export const SAVE_MIGRATIONS: Record<number, Migration> = {
       highestUnlockedMissionId: highest,
       trainingGroundsUnlocked: highestIdx >= MISSION_IDS.indexOf('m07'),
       missions,
-      unlockedCharacters: v0.characters?.length ? v0.characters : ['white-knight'],
+      unlockedCharacters: v0.characters?.length ? v0.characters : [...STARTER_CHARACTER_IDS],
     };
     return v1;
   },

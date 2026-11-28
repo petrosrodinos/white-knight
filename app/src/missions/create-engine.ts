@@ -1,4 +1,4 @@
-import type { CharacterId, Difficulty, MissionId } from '@/content/ids';
+import { FIXED_DIFFICULTY, startLivesFor, type CharacterId, type GameMode, type MissionId } from '@/content/ids';
 import type { GameEngine } from '@/core/engine/engine-types';
 import { DuelEngine } from '@/engines/duel/duel-engine';
 import { OpenFieldEngine } from '@/engines/open-field/open-field-engine';
@@ -7,7 +7,8 @@ import { MISSIONS_BY_ID } from './catalog';
 import { MISSION_CONFIGS, trainingConfig, type MissionConfig } from './configs';
 
 export interface CreateEngineOptions {
-  difficulty: Difficulty;
+  /** Story (growing lives pool) or Unlimited (3 lives). Defaults to story. */
+  mode?: GameMode;
   playerName: string;
   seed?: number;
   training?: { player: CharacterId; opponent: CharacterId; mounted: boolean };
@@ -25,7 +26,8 @@ export function missionConfig(id: MissionId, training?: CreateEngineOptions['tra
 export function createEngine(id: MissionId, opts: CreateEngineOptions): GameEngine {
   const meta = MISSIONS_BY_ID[id];
   const init = {
-    difficulty: opts.difficulty,
+    difficulty: FIXED_DIFFICULTY,
+    startLives: startLivesFor(id, opts.mode ?? 'story'),
     seed: opts.seed ?? (Date.now() & 0x7fffffff),
     missionLabel: `Mission ${meta.number} · ${meta.title}`,
     playerName: opts.playerName,

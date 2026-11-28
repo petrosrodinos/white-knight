@@ -26,6 +26,11 @@ export interface DuelControllerOptions {
   /** Existing player fighter (quest) — otherwise one is spawned. */
   player?: Fighter;
   banner: (title: string, subtitle?: string) => void;
+  /**
+   * The player lost the deciding round. Return true to spend a life and restart that round at full
+   * health (client feedback 2026-11-28), false to lose the duel.
+   */
+  onPlayerDefeated?: () => boolean;
 }
 
 /**
@@ -45,6 +50,7 @@ export class DuelController {
   private minionIds: number[] = [];
   private bossCtx!: BossContext;
   private tagCooldown = 0;
+  private originalPlayerId = -1;
   private readonly world: World;
   private readonly cfg: DuelConfig;
   private readonly opts: DuelControllerOptions;
@@ -85,6 +91,7 @@ export class DuelController {
     }
     this.player.x = cx - (mounted ? 6 : 4);
     this.player.facing = 1;
+    this.originalPlayerId = this.player.id;
 
     const oppArch = resolveArchetype(this.cfg.opponent.ref, this.cfg.opponent.isBoss);
     this.opponent = w.spawn(oppArch, {
@@ -237,6 +244,40 @@ export class DuelController {
     this.opts.banner(total > 1 ? `Round ${this.roundIndex + 1}` : this.opponent.name, label);
   }
 
+  /** Retry the current round with everyone back at full health (after spending a life). */
+  private restartRound() {
+    const w = this.world;
+    for (const f of [this.player, this.partner].filter((x): x is Fighter => !!x)) {
+      f.removed = false;
+      f.fade = 1;
+      f.deathT = 0;
+      f.hp = Math.max(1, f.hp);
+      setAction(f, 'idle');
+    }
+    // Swap back to the original fighter if the partner was the one who fell last.
+    if (this.partner && this.partner.id === this.originalPlayerId) {
+      const inn = this.partner;
+      this.partner = this.player;
+      this.player = inn;
+      inn.isPlayer = true;
+      inn.controller = 'player';
+      inn.untargetable = false;
+      this.benchPartner(this.partner);
+    }
+    for (const m of this.bossCtx.minions()) {
+      m.hp = 0;
+      m.ai.noKillCredit = 1;
+      m.removed = true;
+    }
+    for (const p of w.projectiles) p.dead = true;
+    for (const h of w.hazards) if (h.kind !== 'landing-zone' && h.kind !== 'ship') h.dead = true;
+    w.distortion = 0;
+    this.applyRound(true);
+    this.player.invulnT = 1.2;
+    this.phase = 'intro';
+    this.phaseT = 0;
+  }
+
   private endRound() {
     if (this.phase !== 'fight') return;
     if (!this.player.tookDamageThisRound) this.world.stats.noHitRounds++;
@@ -307,11 +348,14 @@ export class DuelController {
     const w = this.world;
     if (this.partner && events.some((e) => e.type === 'stun') && this.player.action === 'stunned') this.tagIn(true);
 
-    // Defeat: active fighter down → partner takes over, else lose.
+    // Defeat: active fighter down → partner takes over, else spend a life and retry the round, else lose.
     if (!isAlive(this.player)) {
       if (this.partner && isAlive(this.partner)) {
         this.tagCooldown = 0;
         this.tagIn(true);
+      } else if (this.opts.onPlayerDefeated?.()) {
+        this.restartRound();
+        return;
       } else {
         this.finish('defeat');
         return;

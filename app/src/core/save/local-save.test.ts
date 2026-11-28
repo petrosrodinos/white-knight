@@ -50,7 +50,7 @@ describe('local save', () => {
     const out = migrateSave({ currentMission: 1, unlockedUpTo: 1 });
     expect(out?.data.currentMissionId).toBe('m01');
     expect(out?.data.trainingGroundsUnlocked).toBe(false);
-    expect(out?.data.unlockedCharacters).toEqual(['white-knight']);
+    expect(out?.data.unlockedCharacters).toEqual(['white-knight', 'green-chestnut', 'orange-paladin', 'yellow-paladin']);
   });
 
   it('passes current-version saves through unchanged', () => {

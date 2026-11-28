@@ -3,13 +3,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { isApiError, isQueued, progressApi, queryKeys, submitMissionResult } from '@/api';
 import type { MissionResult } from '@/api/types';
-import { CHARACTER_IDS, MISSION_IDS, type CharacterId, type EnvId, type GroundMaterial, type MissionId } from '@/content/ids';
+import { CHARACTER_IDS, FIXED_DIFFICULTY, MISSION_IDS, STARTER_CHARACTER_IDS, startLivesFor, type CharacterId, type EnvId, type GameMode, type GroundMaterial, type MissionId } from '@/content/ids';
 import { audio } from '@/core/audio/audio-manager';
 import type { GameEngine, RunOutcome } from '@/core/engine/engine-types';
 import { resetHud, useHudStore } from '@/core/hud/hud-store';
 import { input } from '@/core/input/input-manager';
-import { getSettings } from '@/core/settings/settings-store';
-import { useDeviceSupport } from '@/hooks/use-device-support';
+import { enterImmersivePlay, useDeviceSupport } from '@/hooks/use-device-support';
 import { MISSIONS_BY_ID, nextMissionId } from '@/missions/catalog';
 import { createEngine, missionConfig } from '@/missions/create-engine';
 import type { MissionConfig } from '@/missions/configs';
@@ -77,10 +76,12 @@ export default function PlayPage() {
   const me = useSessionStore((s) => s.me);
   const device = useDeviceSupport();
   const missionId = (MISSION_IDS as readonly string[]).includes(rawId ?? '') ? (rawId as MissionId) : null;
+  const mode: GameMode = search.get('mode') === 'unlimited' ? 'unlimited' : 'story';
+  const startLives = missionId ? startLivesFor(missionId, mode) : 3;
   const meta = missionId ? MISSIONS_BY_ID[missionId] : null;
   // Key on the unlock list's contents (not the session object), so a session refresh mid-bout
   // never rebuilds the training engine and restarts the fight.
-  const unlockedKey = (me?.unlockedCharacters ?? ['white-knight']).join(',');
+  const unlockedKey = (me?.unlockedCharacters ?? STARTER_CHARACTER_IDS).join(',');
   const searchKey = search.toString();
   const training = useMemo(
     () => (missionId === 'm07' ? parseTraining(new URLSearchParams(searchKey), unlockedKey.split(',') as CharacterId[]) : undefined),
@@ -101,7 +102,7 @@ export default function PlayPage() {
     if (!missionId) return;
     runToken.current = null;
     try {
-      const r = await progressApi.missionStart(missionId);
+      const r = await progressApi.missionStart(missionId, mode);
       runToken.current = r.runToken;
       void queryClient.invalidateQueries({ queryKey: queryKeys.progress });
     } catch (err) {
@@ -112,7 +113,7 @@ export default function PlayPage() {
       }
       toast.info('Playing offline — this run will not be scored.');
     }
-  }, [missionId, navigate, queryClient]);
+  }, [missionId, mode, navigate, queryClient]);
 
   // Loading: preload models, textures and audio behind the loading screen (spec §3.4).
   useEffect(() => {
@@ -137,9 +138,9 @@ export default function PlayPage() {
   const loaded = phase !== 'loading';
   const playerName = useRef(me?.username ?? 'Knight');
   const engine = useMemo<GameEngine | null>(
-    () => (loaded && missionId ? createEngine(missionId, { difficulty: getSettings().difficulty, playerName: playerName.current, training, seed: 1 + runKey * 7919 + (missionId.charCodeAt(2) << 8) }) : null),
+    () => (loaded && missionId ? createEngine(missionId, { mode, playerName: playerName.current, training, seed: 1 + runKey * 7919 + (missionId.charCodeAt(2) << 8) }) : null),
     // runKey forces a fresh engine on restart.
-    [loaded, missionId, training, runKey],
+    [loaded, missionId, mode, training, runKey],
   );
   useEffect(() => {
     resetHud();
@@ -192,7 +193,7 @@ export default function PlayPage() {
       noHitRounds: out.stats.noHitRounds,
       healthRemainingPct: Math.max(0, Math.min(1, out.healthRemainingPct)),
       livesRemaining: Math.max(0, out.livesRemaining),
-      difficulty: getSettings().difficulty,
+      difficulty: FIXED_DIFFICULTY,
       ...(missionId === 'm07' && training ? { trainingCharacterId: training.player } : {}),
     };
     runToken.current = null;
@@ -227,8 +228,8 @@ export default function PlayPage() {
 
   const quit = useCallback(() => {
     audio.stopAllLoops();
-    navigate(missionId === 'm07' ? Paths.training : Paths.menu);
-  }, [navigate, missionId]);
+    navigate(missionId === 'm07' ? Paths.training : mode === 'unlimited' ? Paths.campaignUnlimited : Paths.menu);
+  }, [navigate, missionId, mode]);
 
   if (!missionId || !meta) {
     return (
@@ -274,6 +275,9 @@ export default function PlayPage() {
           <Panel className="w-full max-w-lg animate-rise-in text-center">
             <PanelHeader eyebrow={`Mission ${meta.number} · ${meta.engineLabel}`} title={meta.title} />
             <p className="mb-2 text-fg-muted">{meta.objective}</p>
+            <p className="mb-2 font-heading text-sm font-bold tracking-wider text-parchment-100">
+              {mode === 'unlimited' ? 'Unlimited' : 'Story'} · {startLives} {startLives === 1 ? 'life' : 'lives'}
+            </p>
             {training && (
               <p className="mb-2 text-parchment-100">
                 {training.mounted ? 'Mounted' : 'On foot'} bout
@@ -285,8 +289,9 @@ export default function PlayPage() {
               block
               autoFocus
               onClick={() => {
-                // A user gesture unlocks WebAudio on every browser.
+                // A user gesture unlocks WebAudio on every browser — and lets touch devices go fullscreen.
                 input.reset();
+                if (device.isTouch) void enterImmersivePlay();
                 setPhase('playing');
               }}
             >
@@ -307,7 +312,7 @@ export default function PlayPage() {
           onRetry={() => void restart()}
           onMenu={() => navigate(Paths.menu)}
           onNext={
-            missionId === 'm07'
+            missionId === 'm07' || mode === 'unlimited'
               ? null
               : next && submit.kind === 'done' && submit.res.progress.missions.some((m) => m.missionId === next && m.status !== 'locked')
                 ? () => navigate(next === 'm07' ? Paths.training : Paths.briefing(next))

@@ -35,6 +35,16 @@ KNIGHT = dict(show=["Helm_Great", "Crest_Plume", "Armor_Plate", "Tabard_Front", 
               colors={"Primary": "#e8e4da", "Secondary": "#c9a54a", "Metal": "#d5d8dc"})
 BLACK_KNIGHT = dict(show=["Helm_Horned", "Armor_Plate", "Tabard_Front", "Weapon_Sword", "Shield_Heater", "Back_Cape"],
                     colors={"Primary": "#1f1d1f", "Secondary": "#7a1f1f", "Metal": "#3a3a3e"})
+FEMALE = {
+    "wk-female-helm-off": dict(female=True, show=["Armor_Plate", "Tabard_Front", "Weapon_Sword", "Shield_Kite", "Back_Cape", "Hair_Flowing"],
+                               colors={"Primary": "#e8e4da", "Secondary": "#c9a54a", "Metal": "#d5d8dc", "Cloth": "#9fb4cc", "Hair": "#e6c76a"}),
+    "wk-female-helm-on": dict(female=True, show=["Helm_Great", "Crest_Plume", "Armor_Plate", "Tabard_Front", "Weapon_Sword", "Shield_Kite", "Back_Cape", "Hair_Tail"],
+                              colors={"Primary": "#e8e4da", "Secondary": "#c9a54a", "Metal": "#d5d8dc", "Cloth": "#9fb4cc", "Hair": "#e6c76a"}),
+    "bronze-female": dict(female=True, show=["Helm_Nasal", "Crest_Feather", "Armor_Plate", "Tabard_Front", "Weapon_Sword", "Shield_Heater", "Hair_Tail"],
+                          colors={"Primary": "#8a5a2b", "Secondary": "#d2b48c", "Metal": "#b08d57", "Hair": "#a8321e"}),
+    "bronze-female-helm-off": dict(female=True, show=["Armor_Plate", "Tabard_Front", "Weapon_Sword", "Shield_Heater", "Hair_Flowing"],
+                                   colors={"Primary": "#8a5a2b", "Secondary": "#d2b48c", "Metal": "#b08d57", "Hair": "#a8321e"}),
+}
 LOADOUTS = {
     "white-knight": KNIGHT,
     "black-knight": BLACK_KNIGHT,
@@ -162,11 +172,19 @@ def base_name(name):
 
 
 def apply_loadout(objs, loadout):
+    female_cores = {base_name(o.name).replace("_Female", "") for o in objs if "_Female" in o.name}
     for o in objs:
         if o.type != "MESH":
             continue
         n = base_name(o.name)
-        vis = n.startswith("Base_") or any(n.startswith(p) for p in loadout["show"])
+        female = loadout.get("female", False)
+        core = n.replace("_Female", "")
+        if "_Female" in n and not female:
+            vis = False
+        elif female and n in female_cores:
+            vis = False  # replaced by its female counterpart
+        else:
+            vis = core.startswith("Base_") or any(core.startswith(p) for p in loadout["show"])
         o.hide_render = not vis
         o.hide_viewport = not vis
 
@@ -309,6 +327,20 @@ def humanoid_sheets(hpath, outdir, which):
                 label.data.body = "%s %s %g" % (name, clip, f)
                 tiles.append(render_tile(os.path.join(tmp, "t.png")))
         save_sheet(tiles, 6, os.path.join(outdir, "loadouts.png"))
+    if "female" in which:
+        label = setup_stage((300, 360), 3.2, 0.15, 1.2)
+        objs = import_glb(hpath)
+        label.location = (-1.2, -2.0, 2.55)
+        tiles = []
+        for name, lo in FEMALE.items():
+            apply_loadout(objs, lo)
+            tint(objs, lo["colors"])
+            for clip, f in [("Idle", 0), ("AttackHeavy", 15)]:
+                set_clip(objs, clip)
+                set_frame(f)
+                label.data.body = "%s %s" % (name, clip)
+                tiles.append(render_tile(os.path.join(tmp, "t.png")))
+        save_sheet(tiles, 4, os.path.join(outdir, "female.png"))
 
 
 def horse_sheets(horse_path, hpath, outdir, which):
@@ -537,7 +569,7 @@ def static_sheets(outdir, which):
         save_sheet(tiles, 2, os.path.join(outdir, "ship.png"))
 
 
-ALL_SETS = {"knight", "loadouts", "mounted", "horse", "hippogryph", "hippogryph_mounted", "troll", "wolf", "boar",
+ALL_SETS = {"knight", "loadouts", "female", "mounted", "horse", "hippogryph", "hippogryph_mounted", "troll", "wolf", "boar",
             "bird", "haunted-tree", "props", "ship"}
 
 

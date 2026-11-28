@@ -1,5 +1,5 @@
 import { CHARACTER_ARCHETYPES, ENEMY_ARCHETYPES, archetypeFor, type EnemyLookId } from '@/content/fighters';
-import { DAMAGE, LIVES, MOVEMENT, REACTION, segmentsFor } from '@/core/combat/combat-config';
+import { DAMAGE, MOVEMENT, REACTION, segmentsFor } from '@/core/combat/combat-config';
 import { runAi } from '@/core/ai/controllers';
 import type { CameraHint, HudSnapshot, SceneState } from '@/core/engine/engine-types';
 import { clamp } from '@/core/math/rng';
@@ -41,6 +41,9 @@ export class QuestEngine extends EngineBase {
   private duel: DuelController | null = null;
   private allies: Fighter[] = [];
   private escort: Fighter | null = null;
+  /** The hero not currently controlled (null without a partner config). */
+  private partner: Fighter | null = null;
+  private swapCd = 0;
   private respawnT = -1;
   private endT = 0;
   private lockCam: { min: number; max: number } | null = null;
@@ -49,8 +52,6 @@ export class QuestEngine extends EngineBase {
   constructor(config: QuestConfigInput, init: EngineInit) {
     super(init);
     this.cfg = QuestConfigSchema.parse(config);
-    this.lives = LIVES.quest;
-    this.maxLives = LIVES.quest;
     const arch = archetypeFor(this.cfg.playable);
     const flying = this.cfg.mount === 'hippogryph' && this.cfg.slides[0].kind === 'flight';
     const p = this.world.spawn(arch, { team: 0, x: 2, isPlayer: true, mounted: flying ? 'hippogryph' : null, maxHp: 100 });
@@ -58,6 +59,9 @@ export class QuestEngine extends EngineBase {
     for (const a of this.cfg.allies) this.allies.push(this.world.spawn(archetypeFor(a), { team: 0, x: 0, controller: 'ally' }));
     if (this.cfg.escort) {
       this.escort = this.world.spawn(archetypeFor(this.cfg.escort.character), { team: 0, x: 0, controller: 'escort', isEscort: true, name: this.cfg.escort.name, maxHp: 150 });
+    }
+    if (this.cfg.partner) {
+      this.partner = this.world.spawn(archetypeFor(this.cfg.partner.character), { team: 0, x: 0, controller: 'ally', name: this.cfg.partner.name, maxHp: 100 });
     }
     this.setupSlide();
     this.status = 'playing';
@@ -115,6 +119,10 @@ export class QuestEngine extends EngineBase {
       w.floorAt = () => 0;
       this.allies.forEach((a, i) => this.placeCompanion(a, 1 + i * 0.8));
       if (this.escort) this.placeCompanion(this.escort, 0.6);
+      if (this.partner) {
+        this.reviveHero(this.partner, 1);
+        this.placeCompanion(this.partner, 1);
+      }
       this.placeStaticHazards(s);
     }
     this.hazardTimers = s.hazards.map((h) => ('every' in h ? h.every * w.rng.range(0.6, 1.1) : 0));
@@ -172,12 +180,12 @@ export class QuestEngine extends EngineBase {
     w.surface = s.arena.ground;
     w.floorAt = () => 0;
     // Companions wait at the edge of the arena during the boss fight.
-    for (const c of [...this.allies, this.escort].filter((f): f is Fighter => !!f)) {
+    for (const c of [...this.allies, this.escort, this.partner].filter((f): f is Fighter => !!f)) {
       c.removed = true;
     }
     const cfg = DuelConfigSchema.parse({ ...s.duel, arena: s.arena, player: { character: this.cfg.playable } });
     const center = cfg.arena.width / 2;
-    this.duel = new DuelController(w, cfg, { centerX: center, player: p, banner: (t, sub) => this.banner(t, sub) });
+    this.duel = new DuelController(w, cfg, { centerX: center, player: p, banner: (t, sub) => this.banner(t, sub), onPlayerDefeated: () => this.spendLife() });
     this.duel.start();
     p.y = 0;
     p.vy = 0;
@@ -239,6 +247,8 @@ export class QuestEngine extends EngineBase {
       const more = this.waveCursor < s.waves.length;
       this.phase = more ? 'explore' : 'cleared';
       this.banner(more ? 'Wave cleared' : 'Stage cleared', more ? 'Press on →' : 'Advance →');
+      // A fallen partner rejoins once the wave is beaten.
+      if (this.partner && !isAlive(this.partner)) this.reviveHero(this.partner, 0.5);
       // A breather between waves: restore a block of health.
       const p = w.player!;
       if (isAlive(p)) {
@@ -334,6 +344,37 @@ export class QuestEngine extends EngineBase {
     void dt;
   }
 
+  /** Bring a downed partner hero back beside the player (re-added to the world if it faded out). */
+  private reviveHero(f: Fighter, hpFrac: number) {
+    if (isAlive(f)) return;
+    const w = this.world;
+    if (!w.fighters.includes(f)) w.fighters.push(f);
+    const p = w.player;
+    this.revive(f, p ? clamp(p.x - p.facing * 1.6, w.bounds.minX + 0.5, w.bounds.maxX - 0.5) : 1);
+    f.hp = Math.max(1, Math.round(f.maxHp * hpFrac));
+    f.controller = 'ally';
+    f.isPlayer = false;
+    this.banner(`${f.name} rejoins the fight`);
+  }
+
+  /** Swap control between the two heroes (E, or forced when the active hero falls). */
+  private swapHeroes(forced: boolean): boolean {
+    const w = this.world;
+    const a = w.player;
+    const b = this.partner;
+    if (!a || !b || !isAlive(b) || b.removed || (!forced && this.swapCd > 0)) return false;
+    a.isPlayer = false;
+    a.controller = 'ally';
+    b.isPlayer = true;
+    b.controller = 'player';
+    b.invulnT = Math.max(b.invulnT, 0.8);
+    this.partner = a;
+    this.swapCd = 1.2;
+    w.emit({ type: 'tag-in', x: b.x });
+    this.banner(`${b.name} takes the lead`, forced ? `${a.name} is down — back after this wave` : undefined);
+    return true;
+  }
+
   private handlePlayerDeath(dt: number) {
     const w = this.world;
     const p = w.player!;
@@ -357,6 +398,7 @@ export class QuestEngine extends EngineBase {
       setAction(p, flying ? 'idle' : 'rise', flying ? 0 : 0.6);
       this.banner('You rise again', `${this.lives} ${this.lives === 1 ? 'life' : 'lives'} left`);
       w.emit({ type: 'heal', x: p.x, amount: p.maxHp });
+      if (this.partner) this.reviveHero(this.partner, 0.5);
     }
   }
 
@@ -379,16 +421,8 @@ export class QuestEngine extends EngineBase {
       if (this.duel.result) {
         this.endT += dt;
         if (this.endT > 1.6) {
-          if (this.duel.result === 'defeat') {
-            this.lives--;
-            this.world.stats.livesLost++;
-            if (this.lives <= 0) return this.finish('defeat', 'You were defeated');
-            // Spend a life and retry the boss from the start of the duel.
-            this.duel = null;
-            this.endT = 0;
-            this.setupSlide();
-            return;
-          }
+          // Lives are spent inside the duel (round retries); a defeat means none are left.
+          if (this.duel.result === 'defeat') return this.finish('defeat', 'You were defeated');
           this.endT = 0;
           if (this.slideIndex < this.cfg.slides.length - 1) this.advance();
           else this.finish('victory');
@@ -398,10 +432,15 @@ export class QuestEngine extends EngineBase {
     }
 
     // Journey rules.
+    this.swapCd = Math.max(0, this.swapCd - dt);
+    if (this.partner && interact) this.swapHeroes(false);
     runAi({ world: w, dt, maxAttackers: 2 });
     this.stepWorld(dt);
     this.countKills();
     this.spawnTimedHazards(dt);
+    // With a partner, the other hero takes over; a life is only spent when both are down.
+    const active = w.player;
+    if (this.partner && active && !isAlive(active) && this.respawnT < 0) this.swapHeroes(true);
     this.handlePlayerDeath(dt);
     if (this.lives <= 0 && this.respawnT <= 0) return this.finish('defeat', 'You have no lives left');
     if (this.escort && !isAlive(this.escort)) return this.finish('defeat', `${this.escort.name} has fallen`);
@@ -481,9 +520,13 @@ export class QuestEngine extends EngineBase {
       h.objective = s.landing ? 'Fly on and land safely' : 'Fly on to the next stage →';
       if (s.landing && p && p.x > s.length - 25) h.prompt = 'Descend gently onto the landing zone (S)';
     }
-    h.allies = [...this.allies, ...(this.escort ? [this.escort] : [])]
+    h.allies = [...this.allies, ...(this.escort ? [this.escort] : []), ...(this.partner ? [this.partner] : [])]
       .filter((f) => !f.removed)
       .map((f) => ({ name: f.name, hp: Math.max(0, Math.round(f.hp)), maxHp: f.maxHp, segments: segmentsFor(f.maxHp), active: false, escort: f.isEscort }));
+    if (this.partner && isAlive(this.partner) && !this.partner.removed) {
+      h.prompt = h.prompt ?? `E — Swap to ${this.partner.name}`;
+      h.controls.push({ label: `Swap to ${this.partner.name}`, actions: ['interact'] });
+    }
     return h;
   }
 

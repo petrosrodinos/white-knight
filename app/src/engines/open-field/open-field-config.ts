@@ -4,6 +4,9 @@ import { FighterRefSchema } from '@/engines/duel/duel-config';
 
 export const UnitLookSchema = z.enum(['infantry', 'spearman', 'archer', 'cavalry']);
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+export const ArmyTintSchema = z.object({ primary: hex, secondary: hex, cloth: hex.optional() });
+
 export const SquadSchema = z.object({
   name: z.string(),
   look: UnitLookSchema,
@@ -20,6 +23,13 @@ export const OpenFieldConfigSchema = z
     music: z.string().default('battle'),
     ambience: z.string().nullable().default('amb-battle'),
     player: z.object({ character: FighterRefSchema, title: z.string().default('Commander') }),
+    /** Army colours per side (rank-and-file units). Allies default to the kingdom's blue and white. */
+    armies: z
+      .object({
+        ally: ArmyTintSchema.optional(),
+        enemy: ArmyTintSchema.optional(),
+      })
+      .optional(),
     playerSquads: z.array(SquadSchema).min(1).max(6),
     enemyCommanders: z
       .array(

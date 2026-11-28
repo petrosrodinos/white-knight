@@ -81,7 +81,12 @@ describe('Auth (e2e)', () => {
           masterVolume: 0.8,
           keyBindings: { dodge: ['Space'], block: ['ShiftLeft', 'ShiftRight'] },
         },
-        unlockedCharacters: ['white-knight'],
+        unlockedCharacters: [
+          'white-knight',
+          'green-chestnut',
+          'orange-paladin',
+          'yellow-paladin',
+        ],
       });
       expect(reg.body.user.password).toBeUndefined();
       expect(sendSpy).toHaveBeenCalledWith(

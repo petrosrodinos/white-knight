@@ -1,4 +1,4 @@
-import type { CharacterId, MissionId } from '@/content/ids';
+import type { CharacterId, GameMode, MissionId } from '@/content/ids';
 
 export const Paths = {
   title: '/',
@@ -9,10 +9,12 @@ export const Paths = {
   verifyEmail: '/verify-email',
   menu: '/menu',
   campaign: '/campaign',
+  /** Mission select in Unlimited mode (every stage open, 3 lives). */
+  campaignUnlimited: '/campaign?mode=unlimited',
   briefing: (id: MissionId) => `/campaign/${id}`,
   training: '/training',
   /** The game itself. Owned by pages/play. */
-  play: (id: MissionId) => `/play/${id}`,
+  play: (id: MissionId, mode: GameMode = 'story') => (mode === 'unlimited' ? `/play/${id}?mode=unlimited` : `/play/${id}`),
   playTraining: (player: CharacterId, opponent: CharacterId, mounted: boolean) =>
     `/play/m07?player=${player}&opponent=${opponent}&mounted=${mounted ? 1 : 0}`,
   leaderboard: '/leaderboard',

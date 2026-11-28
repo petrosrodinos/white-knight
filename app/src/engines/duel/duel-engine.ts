@@ -15,7 +15,7 @@ export class DuelEngine extends EngineBase {
     super(init);
     this.cfg = DuelConfigSchema.parse(config);
     this.world.surface = this.cfg.arena.ground;
-    this.duel = new DuelController(this.world, this.cfg, { centerX: 0, banner: (t, s) => this.banner(t, s) });
+    this.duel = new DuelController(this.world, this.cfg, { centerX: 0, banner: (t, s) => this.banner(t, s), onPlayerDefeated: () => this.spendLife() });
     this.duel.start();
     this.status = 'playing';
   }

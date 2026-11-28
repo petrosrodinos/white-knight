@@ -10,6 +10,15 @@ const ORDER_LABEL: Record<string, string> = { advance: 'Follow', move: 'Move', h
 
 function Lives({ lives, max }: { lives: number; max: number }) {
   if (max <= 1) return null;
+  // Story mode pools grow to 18 lives: show a counter instead of a long row of shields.
+  if (max > 7) {
+    return (
+      <div className="flex items-center gap-1 font-heading font-bold tabular-nums text-parchment-50" aria-label={`${lives} of ${max} lives`}>
+        <IconShield className="size-4 text-bronze-300 drop-shadow sm:size-5" aria-hidden />
+        <span>×{lives}</span>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center gap-1" aria-label={`${lives} of ${max} lives`}>
       {Array.from({ length: max }, (_, i) => (

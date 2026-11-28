@@ -1,5 +1,6 @@
 import { ENEMY_ARCHETYPES, archetypeFor, type FighterArchetype } from '@/content/fighters';
-import { HEALTH, LIVES } from '@/core/combat/combat-config';
+import { tintedSkin } from '@/content/loadouts';
+import { HEALTH } from '@/core/combat/combat-config';
 import { nearestEnemy, runAi } from '@/core/ai/controllers';
 import type { CameraHint, HudSnapshot, HudSquad, SceneState } from '@/core/engine/engine-types';
 import { input } from '@/core/input/input-manager';
@@ -47,13 +48,12 @@ export class OpenFieldEngine extends EngineBase {
   /** World x under the mouse cursor (written by the renderer each frame). */
   cursorX = 0;
   private endT = 0;
+  private respawnT = -1;
   private enemyAdvanceT = 6;
 
   constructor(config: OpenFieldConfigInput, init: EngineInit) {
     super(init);
     this.cfg = OpenFieldConfigSchema.parse(config);
-    this.lives = LIVES.openField;
-    this.maxLives = LIVES.openField;
     const w = this.world;
     w.bounds = { minX: 0, maxX: this.cfg.width };
     w.surface = this.cfg.ground;
@@ -104,8 +104,12 @@ export class OpenFieldEngine extends EngineBase {
   private unitArch(look: 'infantry' | 'spearman' | 'archer' | 'cavalry', team: 0 | 1): FighterArchetype {
     const base = ENEMY_ARCHETYPES[look];
     const stats = { ...base.stats, maxHp: look === 'cavalry' ? HEALTH.unitMounted : look === 'archer' ? 60 : HEALTH.unitFoot };
-    if (team === 0) return { ...base, name: `Kingdom ${base.name}`, look: { ...base.look, skin: `ally-${look}` }, stats, enemyType: null };
-    return { ...base, stats };
+    const tint = team === 0 ? this.cfg.armies?.ally : this.cfg.armies?.enemy;
+    if (team === 0) {
+      const skin = tint ? tintedSkin(look, tint) : `ally-${look}`;
+      return { ...base, name: `Allied ${base.name}`, look: { ...base.look, skin }, stats, enemyType: null };
+    }
+    return tint ? { ...base, look: { ...base.look, skin: tintedSkin(look, tint) }, stats } : { ...base, stats };
   }
 
   private addSquad(name: string, team: 0 | 1, anchorX: number, commanderId: number | null): Squad {
@@ -291,9 +295,25 @@ export class OpenFieldEngine extends EngineBase {
     const p = w.player;
     const ownAlive = this.playerSquads().reduce((a, s) => a + this.aliveUnits(s).length, 0);
     let result: 'victory' | 'defeat' | null = null;
-    if (!p || !isAlive(p)) {
+    // A fallen commander spends a life and rides back in from the army's own line.
+    if (p && !isAlive(p) && this.lives > 0 && this.endT === 0) {
+      if (this.respawnT < 0) this.respawnT = 1.6;
+      this.respawnT -= dt;
+      if (this.respawnT <= 0) {
+        this.respawnT = -1;
+        if (this.spendLife()) {
+          this.revive(p, 6);
+          p.mounted = 'horse';
+          p.maxHp = HEALTH.playerMounted;
+          p.hp = p.maxHp;
+        }
+      }
+    }
+    if (!p || (!isAlive(p) && this.lives <= 0)) {
       result = 'defeat';
       this.failReason = 'Your commander has fallen';
+    } else if (!isAlive(p)) {
+      result = null;
     } else if (ownAlive === 0) {
       result = 'defeat';
       this.failReason = 'Your army has been destroyed';

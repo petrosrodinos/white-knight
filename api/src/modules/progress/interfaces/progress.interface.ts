@@ -1,5 +1,6 @@
 import {
   CharacterId,
+  GameModeId,
   MissionId,
   MissionRankId,
 } from '@/shared/constants/game.constants';
@@ -34,6 +35,9 @@ export interface MissionStartResponse {
   runId: string;
   runToken: string;
   startedAt: string;
+  mode: GameModeId;
+  /** Lives the run starts with (server-authoritative, see startLivesFor). */
+  startLives: number;
 }
 
 export interface MissionCompleteResponse {
@@ -55,4 +59,6 @@ export interface RunTokenPayload {
   rid: string;
   mid: MissionId;
   typ: 'run';
+  /** Absent on tokens issued before game modes existed (treated as story). */
+  mod?: GameModeId;
 }

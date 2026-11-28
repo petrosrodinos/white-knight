@@ -38,7 +38,7 @@ describe('mission configs', () => {
 
 describe('engine simulation smoke tests', () => {
   it.each(MISSION_IDS)('%s runs 90 simulated seconds without errors', (id) => {
-    const engine = createEngine(id, { difficulty: 'knight', playerName: 'Tester', seed: 42 });
+    const engine = createEngine(id, { playerName: 'Tester', seed: 42 });
     const dt = 1 / 60;
     for (let i = 0; i < 90 * 60 && engine.status === 'playing'; i++) {
       engine.step(dt);
@@ -56,7 +56,7 @@ describe('engine simulation smoke tests', () => {
   });
 
   it('an idle player eventually loses a duel against the AI', () => {
-    const engine = createEngine('m07', { difficulty: 'champion', playerName: 'Tester', seed: 7, training: { player: 'white-knight', opponent: 'red-paladin', mounted: false } });
+    const engine = createEngine('m07', { mode: 'unlimited', playerName: 'Tester', seed: 7, training: { player: 'white-knight', opponent: 'red-paladin', mounted: false } });
     for (let i = 0; i < 240 * 60 && engine.status === 'playing'; i++) engine.step(1 / 60);
     expect(engine.status).toBe('defeat');
     expect(engine.outcome()?.stats.damageTaken).toBeGreaterThan(0);

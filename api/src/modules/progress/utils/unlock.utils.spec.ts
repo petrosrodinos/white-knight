@@ -1,3 +1,5 @@
+import { CURRENT_SAVE_VERSION } from '../config/save.config';
+import { startLivesFor } from '@/shared/constants/game.constants';
 import { MISSION_IDS } from '@/shared/constants/game.constants';
 import { MISSIONS_CATALOG } from '../config/missions.catalog';
 import {
@@ -111,9 +113,19 @@ describe('missions catalog', () => {
       'mysterious-knight',
       'bronze-knight',
     ]);
-    expect(MISSIONS_CATALOG.m06.unlocksCharacters).toHaveLength(6);
-    expect(MISSIONS_CATALOG.m11.unlocksCharacters).toEqual(['green-chestnut']);
+    expect(MISSIONS_CATALOG.m06.unlocksCharacters).toEqual([
+      'blue-paladin',
+      'deer-paladin',
+      'red-paladin',
+    ]);
+    expect(MISSIONS_CATALOG.m11.unlocksCharacters).toEqual(['bulgar-prince']);
     expect(MISSIONS_CATALOG.m12.unlocksCharacters).toEqual([
+      'byzantine-general',
+      'pink-paladin',
+    ]);
+    expect(MISSIONS_CATALOG.m13.unlocksCharacters).toEqual(['emperor-leo']);
+    expect(MISSIONS_CATALOG.m15.unlocksCharacters).toEqual([
+      'charlemagne',
       'saracen-leader-1',
       'saracen-leader-2',
     ]);
@@ -139,12 +151,25 @@ describe('missions catalog', () => {
 
 describe('save migrations', () => {
   it('needs no migration at the current version', () => {
-    expect(pendingMigrations(1)).toEqual([]);
+    expect(pendingMigrations(CURRENT_SAVE_VERSION)).toEqual([]);
+    expect(pendingMigrations(1)).toHaveLength(CURRENT_SAVE_VERSION - 1);
   });
 
   it('chains migrations up to the target version', () => {
     const step = jest.fn();
     expect(pendingMigrations(1, { 1: step, 2: step }, 3)).toHaveLength(2);
     expect(() => pendingMigrations(1, {}, 2)).toThrow('Missing save migration');
+  });
+});
+
+describe('startLivesFor', () => {
+  it('gives story +1 life per story stage (training excluded) and 3 elsewhere', () => {
+    expect(startLivesFor('m01', 'story')).toBe(5);
+    expect(startLivesFor('m02', 'story')).toBe(6);
+    expect(startLivesFor('m03', 'story')).toBe(7);
+    expect(startLivesFor('m08', 'story')).toBe(11);
+    expect(startLivesFor('m15', 'story')).toBe(18);
+    expect(startLivesFor('m07', 'story')).toBe(3);
+    expect(startLivesFor('m15', 'unlimited')).toBe(3);
   });
 });

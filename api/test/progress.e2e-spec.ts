@@ -30,19 +30,26 @@ describe('Progress, scoring & leaderboard (e2e)', () => {
       runId: expect.any(String),
       runToken: expect.any(String),
       startedAt: expect.any(String),
+      mode: 'story',
+      startLives: expect.any(Number),
     });
-    return res.body as { runId: string; runToken: string };
+    return res.body as { runId: string; runToken: string; startLives: number };
   };
 
   it('starts with only m01 unlocked', async () => {
     const { agent } = await registerAgent(app, 'fresh');
     const res = await agent.get('/api/progress').expect(200);
     expect(res.body).toMatchObject({
-      saveVersion: 1,
+      saveVersion: 2,
       currentMissionId: 'm01',
       highestUnlockedMissionId: 'm01',
       trainingGroundsUnlocked: false,
-      unlockedCharacters: ['white-knight'],
+      unlockedCharacters: [
+        'white-knight',
+        'green-chestnut',
+        'orange-paladin',
+        'yellow-paladin',
+      ],
     });
     expect(res.body.missions).toHaveLength(15);
     expect(res.body.missions[0]).toEqual({
@@ -82,10 +89,10 @@ describe('Progress, scoring & leaderboard (e2e)', () => {
     const res = await agent
       .post('/api/progress/mission-complete')
       .set(XHR)
-      .send(victoryPayload(run.runToken))
+      .send(victoryPayload(run.runToken, { livesRemaining: 4 }))
       .expect(200);
 
-    // 2400 kills + 120 blocks + 70 dodges + 1500 time + 325 health + 400 lives = 4815, + 500 first clear
+    // 2400 kills + 120 blocks + 70 dodges + 1500 time + 325 health + 400 lives (5 → 4, two kept of three) = 4815, + 500 first clear
     expect(res.body).toMatchObject({
       accepted: true,
       score: 5315,
@@ -368,6 +375,7 @@ describe('Progress, scoring & leaderboard (e2e)', () => {
     expect(res.body.progress.unlockedCharacters).toEqual(
       expect.arrayContaining([
         'white-knight',
+        'green-chestnut',
         'bronze-knight',
         'mysterious-knight',
         'emperor-knight',
@@ -380,5 +388,56 @@ describe('Progress, scoring & leaderboard (e2e)', () => {
       ),
     );
     expect(profile.rows[0].emperor_knight_unlocked_at).not.toBeNull();
+  });
+
+  it('plays any stage in unlimited mode without touching campaign progress', async () => {
+    const { agent } = await registerAgent(app, 'unlimited');
+    const start = await agent
+      .post('/api/progress/mission-start')
+      .set(XHR)
+      .send({ missionId: 'm12', mode: 'unlimited' })
+      .expect(201);
+    expect(start.body).toMatchObject({ mode: 'unlimited', startLives: 3 });
+    await backdateRun(start.body.runId, 5 * 60_000);
+    const res = await agent
+      .post('/api/progress/mission-complete')
+      .set(XHR)
+      .send(
+        victoryPayload(start.body.runToken, {
+          kills: { infantry: 20, commander: 3 },
+          durationMs: 240_000,
+        }),
+      )
+      .expect(200);
+    expect(res.body.newlyUnlockedMissionId).toBeNull();
+    expect(res.body.newlyUnlockedCharacters).toEqual([]);
+    expect(res.body.progress.highestUnlockedMissionId).toBe('m01');
+    const m12 = res.body.progress.missions.find(
+      (m: { missionId: string }) => m.missionId === 'm12',
+    );
+    expect(m12).toMatchObject({ status: 'locked', bestScore: 0 });
+
+    const board = await agent
+      .get('/api/leaderboard?mode=unlimited&scope=mission&missionId=m12')
+      .expect(200);
+    expect(board.body.items ?? board.body.entries ?? board.body).toBeTruthy();
+  });
+
+  it('rejects more lives than the story pool allows', async () => {
+    const { agent } = await registerAgent(app, 'lives');
+    const run = await startRun(agent, 'm01');
+    expect(run.startLives).toBe(5);
+    await backdateRun(run.runId, 5 * 60_000);
+    await agent
+      .post('/api/progress/mission-complete')
+      .set(XHR)
+      .send(
+        victoryPayload(run.runToken, {
+          kills: { infantry: 20, commander: 3 },
+          durationMs: 240_000,
+          livesRemaining: 6,
+        }),
+      )
+      .expect(422);
   });
 });
