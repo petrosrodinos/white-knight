@@ -15,6 +15,7 @@ import TrainingPage from '@/pages/training';
 import LeaderboardPage from '@/pages/leaderboard';
 import ProfilePage from '@/pages/profile';
 import SettingsPage from '@/pages/settings';
+import InstallPage from '@/pages/install';
 import UnsupportedPage from '@/pages/unsupported';
 import ErrorPage from '@/pages/error';
 import NotFoundPage from '@/pages/not-found';
@@ -61,6 +62,7 @@ export function AppRoutes() {
             />
           </Route>
 
+          <Route path={Paths.install} element={<InstallPage />} />
           <Route path={Paths.unsupported} element={<UnsupportedPage />} />
           <Route path={Paths.error} element={<ErrorPage />} />
           {DevUiPage && <Route path={Paths.devUi} element={<DevUiPage />} />}

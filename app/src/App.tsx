@@ -11,6 +11,7 @@ import { outbox } from '@/api/outbox';
 import { queryKeys } from '@/api/query-keys';
 import { startSettingsSync } from '@/bootstrap/settings-sync';
 import { installGlobalErrorHandlers } from '@/bootstrap/error-reporting';
+import { startInstallCapture } from '@/hooks/use-install-app';
 import { probeUiTextures } from '@/bootstrap/ui-env';
 
 export const queryClient = new QueryClient({
@@ -30,6 +31,7 @@ function AppServices() {
 
   useEffect(() => {
     probeUiTextures();
+    startInstallCapture();
     const disposers = [installGlobalErrorHandlers(), startSettingsSync()];
     void useSessionStore.getState().bootstrap();
     const unsub = outbox.subscribe((e) => {

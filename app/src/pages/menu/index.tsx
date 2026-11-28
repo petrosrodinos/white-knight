@@ -6,6 +6,7 @@ import {
   Button,
   IconCrown,
   IconDoor,
+  IconDownload,
   IconFlag,
   IconGear,
   IconLock,
@@ -22,6 +23,7 @@ import {
   uiSound,
 } from '@/ui';
 import { Paths } from '@/routes/paths';
+import { useInstallApp } from '@/hooks/use-install-app';
 import { useMenuMusic } from '@/hooks/use-menu-music';
 import { useOutboxPending } from '@/hooks/use-outbox-pending';
 import { useSessionStore } from '@/stores/session-store';
@@ -39,6 +41,7 @@ export default function MenuPage() {
   const progressQuery = useProgress();
   const progress = progressQuery.data;
   const logout = useLogout();
+  const { installed } = useInstallApp();
   const pending = useOutboxPending();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -117,6 +120,11 @@ export default function MenuPage() {
                   Settings
                 </Button>
               </div>
+              {!installed && (
+                <Button data-menu-item block leadingIcon={<IconDownload size={18} />} onClick={go(Paths.install)}>
+                  Get the app
+                </Button>
+              )}
               <Button data-menu-item variant="ghost" block leadingIcon={<IconDoor size={18} />} onClick={() => setConfirmLogout(true)}>
                 Logout
               </Button>

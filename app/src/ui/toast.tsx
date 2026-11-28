@@ -14,6 +14,8 @@ export interface ToastItem {
   description?: string;
   /** ms before auto-dismiss; 0 keeps it until dismissed. */
   duration: number;
+  /** Optional call-to-action button; dismisses the toast when pressed. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastState {
@@ -45,12 +47,13 @@ export const useToastStore = create<ToastState>((set) => ({
 interface ToastOptions {
   description?: string;
   duration?: number;
+  action?: { label: string; onClick: () => void };
 }
 
 function make(kind: ToastKind, defaultDuration: number) {
   return (title: string, opts: ToastOptions = {}) => {
     if (kind === 'error') uiSound('ui-error');
-    return useToastStore.getState().push({ kind, title, description: opts.description, duration: opts.duration ?? defaultDuration });
+    return useToastStore.getState().push({ kind, title, description: opts.description, duration: opts.duration ?? defaultDuration, action: opts.action });
   };
 }
 
@@ -85,6 +88,18 @@ function ToastView({ t }: { t: ToastItem }) {
       <div className="min-w-0 flex-1">
         <p className="font-heading text-[0.92rem] font-bold leading-tight tracking-wide text-parchment-50">{t.title}</p>
         {t.description && <p className="mt-0.5 text-[0.95rem] leading-snug text-fg-muted">{t.description}</p>}
+        {t.action && (
+          <button
+            type="button"
+            onClick={() => {
+              dismiss(t.id);
+              t.action?.onClick();
+            }}
+            className="relative z-[2] mt-2 rounded border border-bronze-500/60 px-3 py-1.5 font-heading text-[0.85rem] font-bold tracking-wide text-accent-strong transition-colors hover:bg-bronze-700/30 hover:text-parchment-50"
+          >
+            {t.action.label}
+          </button>
+        )}
       </div>
       <button
         type="button"

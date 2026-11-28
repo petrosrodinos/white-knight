@@ -20,6 +20,8 @@ export const Paths = {
   leaderboard: '/leaderboard',
   profile: '/profile',
   settings: '/settings',
+  /** Install the game as an app (PWA / Add to Home Screen). Public. */
+  install: '/install',
   unsupported: '/unsupported',
   error: '/error',
   /** Dev-only design-system showcase (registered only when import.meta.env.DEV). */
